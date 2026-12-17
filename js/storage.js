@@ -855,6 +855,175 @@
     return { ok: true };
   }
 
+  function getCertifications() {
+    const user = getActiveUser();
+    return user.certifications || {};
+  }
+
+  function updateCertification(certId, patch) {
+    const user = getActiveUser();
+    user.certifications = user.certifications || {};
+    const prev = user.certifications[certId] || { earned: false, proofUrl: "", score: "", earnedAt: "" };
+    const next = {
+      ...prev,
+      ...patch,
+      updatedAt: new Date().toISOString()
+    };
+    if (next.earned && !next.earnedAt) {
+      next.earnedAt = new Date().toISOString();
+    } else if (!next.earned && patch.earned === false) {
+      next.earnedAt = "";
+    }
+    user.certifications[certId] = next;
+    saveStore(store);
+    return next;
+  }
+
+  function resetCertifications() {
+    const user = getActiveUser();
+    user.certifications = {};
+    saveStore(store);
+    return {};
+  }
+
+  function getRankingState() {
+    const user = getActiveUser();
+    const def = {
+      goldProjectDone: false,
+      platinumDeployDone: false,
+      diamondDefenceDone: false,
+      substantialProjects: 0,
+      verifiedDeployments: 0,
+      mockInterviews: 0,
+      techDocsCount: 0,
+      passedAssessments: {}
+    };
+    return { ...def, ...(user.ranking || {}) };
+  }
+
+  function updateRankingState(patch) {
+    const user = getActiveUser();
+    const cur = getRankingState();
+    user.ranking = {
+      ...cur,
+      ...patch,
+      passedAssessments: {
+        ...(cur.passedAssessments || {}),
+        ...(patch.passedAssessments || {})
+      }
+    };
+    // Keep gates aligned cleanly when user checks higher gates
+    if (user.ranking.diamondDefenceDone) {
+      user.ranking.platinumDeployDone = true;
+      user.ranking.goldProjectDone = true;
+    } else if (user.ranking.platinumDeployDone) {
+      user.ranking.goldProjectDone = true;
+    }
+    saveStore(store);
+    return user.ranking;
+  }
+
+  function computeRankingScore() {
+    const user = getActiveUser();
+    const stats = computeOverallStats();
+    const rankState = getRankingState();
+    const certMap = getCertifications();
+    const certs = window.APP_DATA?.resources?.certifications || [];
+    const schedule = getEffectiveSchedule();
+
+    // 1. Verified Certificates & Badges (max 200 pts)
+    let rawCertPts = 0;
+    let earnedCertCount = 0;
+    let priorityEarnedCount = 0;
+    const priorityList = certs.filter((c) => c.priority13);
+    certs.forEach((c) => {
+      if (certMap[c.id]?.earned) {
+        earnedCertCount += 1;
+        rawCertPts += Number(c.points || 0);
+        if (c.priority13) priorityEarnedCount += 1;
+      }
+    });
+    const certsPts = Math.min(200, rawCertPts);
+
+    // 2. DSA & Coding Challenges (max 150 pts @ 1 pt each)
+    const dsaPts = Math.min(150, stats.solvedQuestions);
+
+    // 3. Practical Projects (max 300 pts)
+    let submittedBuilds = 0;
+    schedule.forEach((item) => {
+      const rec = user.days?.[item.date];
+      if (!rec || rec.skipped) return;
+      const sub = rec.submission;
+      const hasSub = Boolean(sub && ((sub.githubUrl || "").trim() || (sub.liveUrl || "").trim() || (sub.files || []).length));
+      if (hasSub) submittedBuilds += 1;
+    });
+    const substantialCount = Math.max(
+      Number(rankState.substantialProjects || 0),
+      (rankState.goldProjectDone ? 1 : 0) + (rankState.platinumDeployDone ? 1 : 0) + (rankState.diamondDefenceDone ? 1 : 0)
+    );
+    const deploymentsCount = Math.max(Number(rankState.verifiedDeployments || 0), rankState.platinumDeployDone ? 1 : 0);
+    const projectsPts = Math.min(
+      300,
+      Math.min(100, submittedBuilds * 10) + Math.min(160, substantialCount * 40) + Math.min(80, deploymentsCount * 20)
+    );
+
+    // 4. Technical Assessments (max 250 pts: 20 pts per weekly assessment + 10 pts per mock interview)
+    const passedTestsCount = Object.values(rankState.passedAssessments || {}).filter(Boolean).length;
+    const mockCount = Math.max(Number(rankState.mockInterviews || 0), rankState.diamondDefenceDone ? 1 : 0);
+    const assessmentsPts = Math.min(250, Math.min(200, passedTestsCount * 20) + Math.min(50, mockCount * 10));
+
+    // 5. GitHub, Documentation & Consistency (max 100 pts)
+    const docsPts = Math.min(30, Number(rankState.techDocsCount || 0) * 5);
+    const activityPts = Math.min(50, submittedBuilds * 5 + stats.completedDays);
+    const streakPts = Math.min(20, stats.maxStreak * 4);
+    const githubPts = Math.min(100, docsPts + activityPts + streakPts);
+
+    const totalPts = Math.min(1000, projectsPts + assessmentsPts + certsPts + dsaPts + githubPts);
+
+    const ranks = window.APP_DATA?.resources?.rankingSystem?.ranks || [
+      { name: "Bronze Developer", min: 0, max: 199, summary: "Foundations completed. Basic coding and introductory credentials.", gate: "None" },
+      { name: "Silver Developer", min: 200, max: 399, summary: "Can independently implement common frontend and backend features.", gate: "None" },
+      { name: "Gold Developer", min: 400, max: 599, summary: "Can build and test complete applications with database integration.", gate: "Requires at least 1 completed Full-Stack project" },
+      { name: "Platinum Developer", min: 600, max: 799, summary: "Can deploy, debug, secure and explain production-style applications.", gate: "Requires a deployed, tested project" },
+      { name: "Diamond Developer", min: 800, max: 1000, summary: "Strong practical portfolio, verified credentials, technical assessments and interview readiness.", gate: "Requires a successful capstone defence & mock interview" }
+    ];
+
+    const gateUnlocked = {
+      "Bronze Developer": true,
+      "Silver Developer": true,
+      "Gold Developer": Boolean(rankState.goldProjectDone),
+      "Platinum Developer": Boolean(rankState.goldProjectDone && rankState.platinumDeployDone),
+      "Diamond Developer": Boolean(rankState.goldProjectDone && rankState.platinumDeployDone && rankState.diamondDefenceDone)
+    };
+
+    const scoreTier = [...ranks].reverse().find((r) => totalPts >= r.min) || ranks[0];
+    const unlockedTier = [...ranks].reverse().find((r) => totalPts >= r.min && gateUnlocked[r.name]) || ranks[0];
+    const nextTier = ranks[ranks.indexOf(unlockedTier) + 1] || null;
+
+    let blockedReason = "";
+    if (scoreTier.name !== unlockedTier.name) {
+      blockedReason = `Points qualify for ${scoreTier.name} (${scoreTier.min}+ pts), locked until gate met: ${scoreTier.gate}.`;
+    }
+
+    return {
+      totalPts,
+      maxPoints: 1000,
+      breakdown: {
+        projects: { pts: projectsPts, max: 300, submittedBuilds, substantialCount, deploymentsCount },
+        assessments: { pts: assessmentsPts, max: 250, passedTestsCount, mockCount },
+        certificates: { pts: certsPts, max: 200, rawCertPts, earnedCertCount, totalCerts: certs.length, priorityEarnedCount, priorityTotal: priorityList.length },
+        dsa: { pts: dsaPts, max: 150, solvedQuestions: stats.solvedQuestions },
+        github: { pts: githubPts, max: 100, docsCount: Number(rankState.techDocsCount || 0), maxStreak: stats.maxStreak }
+      },
+      rank: unlockedTier,
+      scoreTier,
+      nextRank: nextTier,
+      gateUnlocked,
+      blockedReason,
+      rankState
+    };
+  }
+
   window.APP_STORAGE = {
     getActiveUser,
     getAllUsers,
@@ -872,6 +1041,12 @@
     getSundayPrepData,
     getDayRecord,
     updateDayRecord,
+    getCertifications,
+    updateCertification,
+    resetCertifications,
+    getRankingState,
+    updateRankingState,
+    computeRankingScore,
     getDayMetrics,
     computeOverallStats,
     createProfile,

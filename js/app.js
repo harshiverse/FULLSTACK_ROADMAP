@@ -95,10 +95,14 @@
 
   function refreshAll() {
     const { schedule } = getScheduleMap();
+    const res = window.APP_DATA?.resources || {};
     updateKPIs();
     renderCalendarAndPanels();
     window.APP_VIEWS.buildPhases({ schedule, onJumpToDate: jumpToDate });
     window.APP_VIEWS.buildTracker({ schedule, onJumpToDate: jumpToDate, onChange: refreshAll });
+    window.APP_VIEWS.buildRankingSystem({ resources: res, onChange: refreshAll });
+    window.APP_VIEWS.buildCertifications({ resources: res, onChange: refreshAll });
+    window.APP_VIEWS.buildCertWarnings({ resources: res });
     window.APP_PROFILE.renderProfileUI({ onProfileChange: refreshAll });
   }
 

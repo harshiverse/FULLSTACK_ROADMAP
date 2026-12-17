@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Engineering Training Calendar · 2027</title>
-  <link rel="stylesheet" href="styles/tokens.css?v=20261217s">
-  <link rel="stylesheet" href="styles/layout.css?v=20261217s">
-  <link rel="stylesheet" href="styles/components.css?v=20261217s">
+  <link rel="stylesheet" href="styles/tokens.css?v=20261217z2">
+  <link rel="stylesheet" href="styles/layout.css?v=20261217z2">
+  <link rel="stylesheet" href="styles/components.css?v=20261217z2">
 </head>
 <body>
   <!-- Top Navigation Bar -->
@@ -82,7 +82,8 @@
       <button type="button" class="tab" data-view="curriculum">Full curriculum</button>
       <button type="button" class="tab" data-view="tests">Tests &amp; revision</button>
       <button type="button" class="tab" data-view="tracker">Progress tracker</button>
-      <button type="button" class="tab" data-view="resources">Resources &amp; templates</button>
+      <button type="button" class="tab" data-view="ranking">Ranking system</button>
+      <button type="button" class="tab" data-view="resources">Resources &amp; certificates</button>
     </div>
 
     <!-- Calendar Tab -->
@@ -167,15 +168,49 @@
       </div>
     </section>
 
-    <!-- Resources & Templates Tab -->
+    <!-- Ranking System Tab (Separate Page) -->
+    <section id="ranking" class="view">
+      <div class="ranking-page" id="rankingDashboardPanel"></div>
+    </section>
+
+    <!-- Resources, Certificates & Templates Tab -->
     <section id="resources" class="view">
+      <div class="panel cert-panel" id="certificationsHubPanel">
+        <div class="cert-header">
+          <div>
+            <h2 style="margin-bottom:4px;">Certification Tracker &amp; Free Verified Credentials</h2>
+            <p class="small" style="margin:0;">Free-only rule: only credentials or assessed badges obtainable without paying qualify. Add your verification URL, score, and earned date to count toward the 1,000-point ranking.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="status-badge" id="certPointsBadge">0 pts (max 200)</span>
+            <span class="status-badge done" id="certProgressBadge">0 / 13 Core · 0 Earned</span>
+            <button type="button" class="action sm danger" id="resetCertTrackerBtn">Reset tracker</button>
+          </div>
+        </div>
+        <div id="certRoadmapGuides"></div>
+        <div class="filter-pills" id="certFilterPills">
+          <button type="button" class="filter-pill active" data-cert-filter="all">All Free Credentials</button>
+          <button type="button" class="filter-pill" data-cert-filter="priority13">Core 13 Priority</button>
+          <button type="button" class="filter-pill" data-cert-filter="Programming &amp; DSA">Programming &amp; DSA</button>
+          <button type="button" class="filter-pill" data-cert-filter="Web &amp; Frontend">Web &amp; Frontend</button>
+          <button type="button" class="filter-pill" data-cert-filter="JavaScript &amp; React">JavaScript &amp; React</button>
+          <button type="button" class="filter-pill" data-cert-filter="Backend &amp; APIs">Backend &amp; APIs</button>
+          <button type="button" class="filter-pill" data-cert-filter="Databases">Databases</button>
+          <button type="button" class="filter-pill" data-cert-filter="Cloud &amp; DevOps">Cloud &amp; DevOps</button>
+          <button type="button" class="filter-pill" data-cert-filter="CS &amp; AI Skills">CS &amp; AI Skills</button>
+        </div>
+        <div class="cert-grid" id="certificationsGrid"></div>
+      </div>
+
+      <div class="panel cert-panel" id="certWarningsPanel"></div>
+
       <div class="layout">
         <div class="panel">
           <h2>Core learning resources</h2>
           <div class="resource-list" id="globalResourceList"></div>
         </div>
         <div class="panel">
-          <h2>Java DSA starter templates</h2>
+          <h2>Starter templates (DSA &amp; Full Stack)</h2>
           <div id="javaTemplatesList"></div>
           <p class="small">Templates are starting points, not universal solutions. State invariants, prove correctness and analyse complexity for each problem.</p>
         </div>
@@ -224,20 +259,20 @@
   </div>
 
   <!-- Data Modules -->
-  <script defer src="data/config.js?v=20261217s"></script>
-  <script defer src="data/holidays.js?v=20261217s"></script>
-  <script defer src="data/curriculum.js?v=20261217s"></script>
-  <script defer src="data/tests.js?v=20261217s"></script>
-  <script defer src="data/resources.js?v=20261217s"></script>
+  <script defer src="data/config.js?v=20261217z"></script>
+  <script defer src="data/holidays.js?v=20261217z"></script>
+  <script defer src="data/curriculum.js?v=20261217z"></script>
+  <script defer src="data/tests.js?v=20261217z"></script>
+  <script defer src="data/resources.js?v=20261217z"></script>
 
   <!-- App Modules -->
-  <script defer src="js/storage.js?v=20261217s"></script>
-  <script defer src="js/speech.js?v=20261217s"></script>
-  <script defer src="js/calendar.js?v=20261217s"></script>
-  <script defer src="js/detailPanel.js?v=20261217s"></script>
-  <script defer src="js/workspacePanel.js?v=20261217s"></script>
-  <script defer src="js/profilePanel.js?v=20261217s"></script>
-  <script defer src="js/views.js?v=20261217s"></script>
-  <script defer src="js/app.js?v=20261217s"></script>
+  <script defer src="js/storage.js?v=20261217z3"></script>
+  <script defer src="js/speech.js?v=20261217z3"></script>
+  <script defer src="js/calendar.js?v=20261217z3"></script>
+  <script defer src="js/detailPanel.js?v=20261217z3"></script>
+  <script defer src="js/workspacePanel.js?v=20261217z3"></script>
+  <script defer src="js/profilePanel.js?v=20261217z3"></script>
+  <script defer src="js/views.js?v=20261217z3"></script>
+  <script defer src="js/app.js?v=20261217z3"></script>
 </body>
 </html>

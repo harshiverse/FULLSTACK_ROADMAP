@@ -12,6 +12,7 @@
     const user = window.APP_STORAGE.getActiveUser();
     const users = window.APP_STORAGE.getAllUsers();
     const stats = window.APP_STORAGE.computeOverallStats();
+    const rankScore = window.APP_STORAGE.computeRankingScore();
     const escape = window.APP_DETAIL.escapeHtml;
 
     const navAvatar = document.getElementById("navAvatar");
@@ -19,7 +20,7 @@
     const navPct = document.getElementById("navUserPct");
     if (navAvatar) navAvatar.textContent = initials(user.name);
     if (navName) navName.textContent = user.name;
-    if (navPct) navPct.textContent = `${stats.overallPct}% cleared · ${stats.completedDays} days`;
+    if (navPct) navPct.textContent = `${rankScore.rank.name.replace(" Developer", "")} · ${rankScore.totalPts}/1000 pts`;
 
     const body = document.getElementById("profileDrawerBody");
     if (!body) return;
@@ -59,6 +60,7 @@
         <div>
           <h3>${escape(user.name)}</h3>
           <p>${escape(user.role)}</p>
+          <span class="tag" style="margin-top:4px;display:inline-block;">${escape(rankScore.rank.name)} · ${rankScore.totalPts}/1,000 pts</span>
         </div>
       </div>
 
@@ -68,12 +70,12 @@
           <b>${stats.overallPct}%</b>
         </div>
         <div class="mini-metric">
-          <span>Days Done</span>
-          <b>${stats.completedDays}/${stats.activeDays}</b>
+          <span>Rank Score</span>
+          <b>${rankScore.totalPts}/1000</b>
         </div>
         <div class="mini-metric">
-          <span>Skipped / Off</span>
-          <b>${stats.skippedDays}</b>
+          <span>Core Certs</span>
+          <b>${rankScore.breakdown.certificates.priorityEarnedCount}/13</b>
         </div>
         <div class="mini-metric">
           <span>LeetCode Solved</span>

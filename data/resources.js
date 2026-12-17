@@ -1495,5 +1495,1203 @@ window.APP_DATA.resources = {
       "title": "Week 27 · Template 4: Production Health & Readiness Endpoint (/health)",
       "code": "app.get(\"/health\", async (req, res) => {\n  // For production, also verify dependency readiness (e.g. await pool.query(\"SELECT 1\"))\n  res.status(200).json({\n    status: \"ok\",\n    timestamp: new Date().toISOString(),\n  });\n});"
     }
-  ]
+  ],
+  "certifications": [
+    {
+      "id": "fcc-rwd",
+      "priority13": true,
+      "startOrder": 1,
+      "title": "Responsive Web Design Certification (HTML5 & CSS3)",
+      "provider": "freeCodeCamp",
+      "category": "Web & Frontend",
+      "weeks": [
+        11,
+        12
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Priority 1 · Verified Project Cert",
+      "proofType": "5 Required Web Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/"
+    },
+    {
+      "id": "fcc-js",
+      "priority13": true,
+      "startOrder": 2,
+      "title": "JavaScript Algorithms and Data Structures Certification",
+      "provider": "freeCodeCamp",
+      "category": "JavaScript & React",
+      "weeks": [
+        13,
+        14
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Priority 1 · Verified Project Cert",
+      "proofType": "5 Required JS Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/"
+    },
+    {
+      "id": "hr-java",
+      "priority13": true,
+      "startOrder": 3,
+      "title": "HackerRank Java Skills Certification",
+      "provider": "HackerRank",
+      "category": "Programming & DSA",
+      "weeks": [
+        1,
+        2,
+        3,
+        10,
+        11
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Priority 1 · Timed Skill Assessment",
+      "proofType": "Timed Practical Exam + Verifiable ID",
+      "url": "https://www.hackerrank.com/skills-certification"
+    },
+    {
+      "id": "hr-problem-solving",
+      "priority13": true,
+      "startOrder": 3,
+      "title": "HackerRank Problem Solving (Basic / Intermediate)",
+      "provider": "HackerRank",
+      "category": "Programming & DSA",
+      "weeks": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Priority 1 · Timed Skill Assessment",
+      "proofType": "Timed Coding Assessment + Verifiable ID",
+      "url": "https://www.hackerrank.com/skills-certification"
+    },
+    {
+      "id": "fcc-relational-db",
+      "priority13": true,
+      "startOrder": 4,
+      "title": "Relational Database Certification (PostgreSQL, SQL & Bash)",
+      "provider": "freeCodeCamp",
+      "category": "Databases",
+      "weeks": [
+        18,
+        21
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Priority 1 · Verified Project Cert",
+      "proofType": "5 PostgreSQL Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/relational-database-v8/"
+    },
+    {
+      "id": "fcc-backend",
+      "priority13": true,
+      "startOrder": 5,
+      "title": "Back-End Development and APIs Certification (Node.js & Express)",
+      "provider": "freeCodeCamp",
+      "category": "Backend & APIs",
+      "weeks": [
+        17,
+        19,
+        20,
+        27
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Priority 1 · Verified Project Cert",
+      "proofType": "5 Microservice Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/back-end-development-and-apis/"
+    },
+    {
+      "id": "fcc-frontend-libs",
+      "priority13": true,
+      "title": "Front-End Development Libraries Certification (React & UI Libraries)",
+      "provider": "freeCodeCamp",
+      "category": "JavaScript & React",
+      "weeks": [
+        14,
+        15,
+        16
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Priority 1 · Verified Project Cert",
+      "proofType": "5 Front-End App Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/"
+    },
+    {
+      "id": "hr-sql",
+      "priority13": true,
+      "title": "HackerRank SQL (Basic, Intermediate & Advanced) Skill Certificates",
+      "provider": "HackerRank",
+      "category": "Databases",
+      "weeks": [
+        18,
+        21,
+        22,
+        27
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Priority 1 · Timed Skill Assessment",
+      "proofType": "Timed SQL Query Assessment + Verifiable ID",
+      "url": "https://www.hackerrank.com/skills-certification"
+    },
+    {
+      "id": "mongodb-skill-badge",
+      "priority13": true,
+      "title": "MongoDB Skill Badges (Data Modelling, Aggregation & Security)",
+      "provider": "MongoDB",
+      "category": "Databases",
+      "weeks": [
+        22,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Priority 1 · Assessed Vendor Badge",
+      "proofType": "Lab Activities + Knowledge Assessment Badge",
+      "url": "https://learn.mongodb.com/skills"
+    },
+    {
+      "id": "aws-training-badge",
+      "priority13": true,
+      "title": "AWS Skill Builder Training & Knowledge Badges (Cloud + Serverless)",
+      "provider": "AWS Skill Builder",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        23,
+        24,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Priority 1 · Assessed Vendor Badge",
+      "proofType": "80%+ Assessment Score Digital Badge (Not paid AWS exam)",
+      "url": "https://aws.amazon.com/training/badges/"
+    },
+    {
+      "id": "ms-applied-skills",
+      "priority13": true,
+      "title": "Microsoft Applied Skills: Azure App Service, Storage & Infrastructure",
+      "provider": "Microsoft Learn",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        24,
+        25,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Priority 1 · Interactive Lab Assessment",
+      "proofType": "Scenario Lab Assessment (check individual assessment availability)",
+      "url": "https://learn.microsoft.com/en-us/credentials/applied-skills/"
+    },
+    {
+      "id": "lf-devops-sre",
+      "priority13": true,
+      "title": "Linux Foundation Introduction to DevOps and SRE Badge",
+      "provider": "Linux Foundation",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        25,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Priority 1 · Assessed Vendor Badge",
+      "proofType": "Official Vendor Learning Badge",
+      "url": "https://training.linuxfoundation.org/resources/lfca-free-resources/"
+    },
+    {
+      "id": "saylor-cs102",
+      "priority13": true,
+      "title": "Saylor CS102: Introduction to Computer Science II (Java)",
+      "provider": "Saylor Academy",
+      "category": "Programming & DSA",
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Final Exam Pass + Verifiable Saylor Certificate",
+      "url": "https://www.saylor.org/"
+    },
+    {
+      "id": "hr-java-ps",
+      "priority13": false,
+      "title": "HackerRank Software Engineer Role Certification (Problem Solving, SQL & APIs)",
+      "provider": "HackerRank",
+      "category": "Programming & DSA",
+      "weeks": [
+        10,
+        22,
+        27
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Role Assessment",
+      "proofType": "90-min Timed Coding Assessment + Verifiable URL",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "hr-swe-intern",
+      "priority13": false,
+      "title": "HackerRank Software Engineer Intern Role Certification",
+      "provider": "HackerRank",
+      "category": "Programming & DSA",
+      "weeks": [
+        5,
+        10,
+        18
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Role Assessment",
+      "proofType": "Timed Problem-Solving & SQL Exam + Verifiable URL",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "saylor-cs101",
+      "priority13": false,
+      "title": "Saylor CS101: Introduction to Programming I",
+      "provider": "Saylor Academy",
+      "category": "Programming & DSA",
+      "weeks": [
+        1,
+        2
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Final Exam Pass + Verifiable Saylor Certificate",
+      "url": "https://www.saylor.org/"
+    },
+    {
+      "id": "saylor-cs302",
+      "priority13": false,
+      "title": "Saylor CS302: Software Engineering",
+      "provider": "Saylor Academy",
+      "category": "CS & AI Skills",
+      "weeks": [
+        10,
+        20,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Final Exam Pass + Verifiable Saylor Certificate",
+      "url": "https://www.saylor.org/"
+    },
+    {
+      "id": "saylor-cs401",
+      "priority13": false,
+      "title": "Saylor CS401: Operating Systems",
+      "provider": "Saylor Academy",
+      "category": "CS & AI Skills",
+      "weeks": [
+        8,
+        25,
+        26
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Final Exam Pass + Verifiable Saylor Certificate",
+      "url": "https://www.saylor.org/"
+    },
+    {
+      "id": "kaggle-python",
+      "priority13": false,
+      "title": "Kaggle Learn — Python & Intro to Programming Free Certificates",
+      "provider": "Kaggle Learn",
+      "category": "Programming & DSA",
+      "weeks": [
+        1,
+        4,
+        10
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Auto-Graded Notebook Exercises + Shareable Certificate",
+      "url": "https://www.kaggle.com/learn"
+    },
+    {
+      "id": "guvi-java-ai",
+      "priority13": false,
+      "title": "Free Java, DSA & AI Engineering Foundations Certificates",
+      "provider": "HCL GUVI",
+      "category": "Programming & DSA",
+      "weeks": [
+        1,
+        11,
+        13,
+        27
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Course Certificate",
+      "proofType": "Free Course Certificate",
+      "url": "https://www.guvi.in/courses/"
+    },
+    {
+      "id": "cs50x-intro",
+      "priority13": false,
+      "title": "Harvard CS50x: Introduction to Computer Science (Free Official Certificate)",
+      "provider": "Harvard CS50",
+      "category": "CS & AI Skills",
+      "weeks": [
+        1,
+        11,
+        13,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Project-Assessed Certificate",
+      "proofType": "Harvard CS50 Verified Certificate URL",
+      "url": "https://cs50.harvard.edu/x/"
+    },
+    {
+      "id": "hr-css",
+      "priority13": false,
+      "title": "HackerRank CSS (Basic) Skill Verification Certificate",
+      "provider": "HackerRank",
+      "category": "Web & Frontend",
+      "weeks": [
+        11,
+        12,
+        13
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Skill Assessment",
+      "proofType": "Skill Assessment Certificate",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "guvi-web-basics",
+      "priority13": false,
+      "title": "HCL GUVI — HTML, CSS & Web Basics Free Course Certificate",
+      "provider": "HCL GUVI",
+      "category": "Web & Frontend",
+      "weeks": [
+        11,
+        12
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Course Certificate",
+      "proofType": "Free Course Certificate",
+      "url": "https://www.guvi.in/courses/"
+    },
+    {
+      "id": "sl-frontend",
+      "priority13": false,
+      "title": "Simplilearn SkillUp — Front End Development Basics Free Certificate",
+      "provider": "Simplilearn SkillUp",
+      "category": "Web & Frontend",
+      "weeks": [
+        11,
+        12,
+        13
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Course Certificate",
+      "proofType": "Free Course Certificate (90-day SkillUp access)",
+      "url": "https://www.simplilearn.com/skillup-free-online-courses"
+    },
+    {
+      "id": "fcc-fullstack-pathway",
+      "priority13": false,
+      "title": "freeCodeCamp Certified Full Stack Developer Pathway",
+      "provider": "freeCodeCamp",
+      "category": "Web & Frontend",
+      "weeks": [
+        16,
+        20,
+        27
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Verified Project Cert",
+      "proofType": "End-to-End Curriculum + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/"
+    },
+    {
+      "id": "fullstackopen-helsinki",
+      "priority13": false,
+      "title": "University of Helsinki — Full Stack Open Certificate (React, Node, TS, GraphQL, Docker)",
+      "provider": "University of Helsinki",
+      "category": "JavaScript & React",
+      "weeks": [
+        15,
+        16,
+        17,
+        25,
+        27
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "University Verified Certificate",
+      "proofType": "GitHub Exercise Submissions + Free Digital Certificate",
+      "url": "https://fullstackopen.com/en/"
+    },
+    {
+      "id": "hr-js-basic",
+      "priority13": false,
+      "title": "HackerRank JavaScript (Basic) & (Intermediate) Skill Certificates",
+      "provider": "HackerRank",
+      "category": "JavaScript & React",
+      "weeks": [
+        13,
+        14,
+        15
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Skill Assessment",
+      "proofType": "Skill Assessment Certificate",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "hr-react",
+      "priority13": false,
+      "title": "HackerRank Frontend Developer (React) Role Certification",
+      "provider": "HackerRank",
+      "category": "JavaScript & React",
+      "weeks": [
+        14,
+        15,
+        16,
+        27
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Role Assessment",
+      "proofType": "React, CSS & JS Exam + Verifiable URL",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "cisco-js-essentials",
+      "priority13": false,
+      "title": "Cisco Networking Academy — JavaScript Essentials 1",
+      "provider": "Cisco NetAcad",
+      "category": "JavaScript & React",
+      "weeks": [
+        13,
+        14
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Cisco NetAcad / Credly Digital Badge",
+      "url": "https://skillsforall.com/"
+    },
+    {
+      "id": "cisco-python-essentials",
+      "priority13": false,
+      "title": "Cisco Networking Academy — Python Essentials 1 & 2",
+      "provider": "Cisco NetAcad",
+      "category": "Programming & DSA",
+      "weeks": [
+        4,
+        10,
+        14
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Cisco NetAcad / Credly Digital Badge",
+      "url": "https://skillsforall.com/"
+    },
+    {
+      "id": "guvi-js-react",
+      "priority13": false,
+      "title": "HCL GUVI — JavaScript & React.js Free Certification Courses",
+      "provider": "HCL GUVI",
+      "category": "JavaScript & React",
+      "weeks": [
+        13,
+        14,
+        15
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Course Certificate",
+      "proofType": "Free Course Certificate",
+      "url": "https://www.guvi.in/courses/"
+    },
+    {
+      "id": "cs50w-web",
+      "priority13": false,
+      "title": "Harvard CS50W: Web Programming with Python & JavaScript (Free Official Certificate)",
+      "provider": "Harvard CS50",
+      "category": "JavaScript & React",
+      "weeks": [
+        14,
+        15,
+        16,
+        17,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Project-Assessed Certificate",
+      "proofType": "Harvard Official Certificate URL",
+      "url": "https://cs50.harvard.edu/web/"
+    },
+    {
+      "id": "hr-node",
+      "priority13": false,
+      "title": "HackerRank Node.js (Basic) & (Intermediate) Skill Certificates",
+      "provider": "HackerRank",
+      "category": "Backend & APIs",
+      "weeks": [
+        17,
+        19,
+        20
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Skill Assessment",
+      "proofType": "Skill Assessment Certificate",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "hr-rest-api",
+      "priority13": false,
+      "title": "HackerRank REST API (Intermediate) Skill Certificate",
+      "provider": "HackerRank",
+      "category": "Backend & APIs",
+      "weeks": [
+        17,
+        19,
+        20,
+        27
+      ],
+      "cost": "Free",
+      "points": 15,
+      "tierLabel": "Timed Skill Assessment",
+      "proofType": "Skill Assessment Certificate",
+      "url": "https://www.hackerrank.com/skills-verification"
+    },
+    {
+      "id": "fcc-infosec",
+      "priority13": false,
+      "title": "freeCodeCamp Information Security Certification (Auth, HelmetJS & Security)",
+      "provider": "freeCodeCamp",
+      "category": "Backend & APIs",
+      "weeks": [
+        19,
+        26
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Verified Project Cert",
+      "proofType": "5 Security Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/"
+    },
+    {
+      "id": "fcc-qa",
+      "priority13": false,
+      "title": "freeCodeCamp Quality Assurance Certification (Automated Testing & Chai)",
+      "provider": "freeCodeCamp",
+      "category": "Backend & APIs",
+      "weeks": [
+        20,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 25,
+      "tierLabel": "Verified Project Cert",
+      "proofType": "5 Automated Testing Projects + Verifiable URL",
+      "url": "https://www.freecodecamp.org/learn/"
+    },
+    {
+      "id": "postman-hub",
+      "priority13": false,
+      "title": "Postman Learning Hub — API Learning & Practical Assessment",
+      "provider": "Postman",
+      "category": "Backend & APIs",
+      "weeks": [
+        17,
+        19,
+        20
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Practical API Assessment",
+      "proofType": "Note: Legacy Student Expert badge sunsetted — use Learning Hub",
+      "url": "https://www.postman.com/learn/"
+    },
+    {
+      "id": "sl-nodejs-api",
+      "priority13": false,
+      "title": "Simplilearn SkillUp — Node.js & API Security Fundamentals Certificate",
+      "provider": "Simplilearn SkillUp",
+      "category": "Backend & APIs",
+      "weeks": [
+        17,
+        19,
+        20
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Course Certificate",
+      "proofType": "Free Course Certificate",
+      "url": "https://www.simplilearn.com/skillup-free-online-courses"
+    },
+    {
+      "id": "cisco-cyber",
+      "priority13": false,
+      "title": "Cisco Networking Academy — Introduction to Cybersecurity",
+      "provider": "Cisco NetAcad",
+      "category": "Backend & APIs",
+      "weeks": [
+        19,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Cisco NetAcad / Credly Digital Badge",
+      "url": "https://www.netacad.com/courses/introduction-to-cybersecurity"
+    },
+    {
+      "id": "cs50-sql",
+      "priority13": false,
+      "title": "Harvard CS50's Introduction to Databases with SQL (Free Official Certificate)",
+      "provider": "Harvard CS50",
+      "category": "Databases",
+      "weeks": [
+        18,
+        21,
+        22,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Project-Assessed Certificate",
+      "proofType": "Harvard Official Certificate URL",
+      "url": "https://cs50.harvard.edu/sql/"
+    },
+    {
+      "id": "saylor-cs403",
+      "priority13": false,
+      "title": "Saylor CS403: Introduction to Modern Database Systems",
+      "provider": "Saylor Academy",
+      "category": "Databases",
+      "weeks": [
+        18,
+        21,
+        22
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Final Exam Pass + Verifiable Saylor Certificate",
+      "url": "https://www.saylor.org/"
+    },
+    {
+      "id": "kaggle-sql",
+      "priority13": false,
+      "title": "Kaggle Learn — Intro to SQL & Advanced SQL Free Certificates",
+      "provider": "Kaggle Learn",
+      "category": "Databases",
+      "weeks": [
+        18,
+        21,
+        22
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Auto-Graded BigQuery SQL Notebooks + Certificate",
+      "url": "https://www.kaggle.com/learn"
+    },
+    {
+      "id": "mongodb-uni",
+      "priority13": false,
+      "title": "MongoDB University — Node.js Developer Path & Learning Certificates",
+      "provider": "MongoDB University",
+      "category": "Databases",
+      "weeks": [
+        19,
+        22,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Completion Certificate",
+      "proofType": "MongoDB University Proof of Completion",
+      "url": "https://learn.mongodb.com/"
+    },
+    {
+      "id": "mongodb-indexing-agg",
+      "priority13": false,
+      "title": "MongoDB — Indexing Design Fundamentals & Fundamentals of Data Transformation",
+      "provider": "MongoDB",
+      "category": "Databases",
+      "weeks": [
+        22,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Specialized Assessment Skill Badge",
+      "url": "https://learn.mongodb.com/skills"
+    },
+    {
+      "id": "redis-uni",
+      "priority13": false,
+      "title": "Redis University — Data Structures, Caching & Node.js Certificates",
+      "provider": "Redis University",
+      "category": "Databases",
+      "weeks": [
+        20,
+        22,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Completion Certificate",
+      "proofType": "Redis University Completion Certificate",
+      "url": "https://redis.io/learn/"
+    },
+    {
+      "id": "aws-cloud-practitioner",
+      "priority13": false,
+      "title": "AWS Skill Builder — Cloud Practitioner Essentials & Cloud Quest Badge",
+      "provider": "AWS Skill Builder",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Credly Badge / Course Certificate (not paid SAA exam)",
+      "url": "https://skillbuilder.aws/"
+    },
+    {
+      "id": "gcp-skills-boost",
+      "priority13": false,
+      "title": "Google Cloud Skills Boost — Cloud Computing & Container Skill Badges",
+      "provider": "Google Cloud Skills",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Selected Free Vendor Badge",
+      "proofType": "Shareable Google Skill Badge (free labs)",
+      "url": "https://www.cloudskillsboost.google/"
+    },
+    {
+      "id": "cisco-linux-net",
+      "priority13": false,
+      "title": "Cisco Networking Academy — Linux Essentials & Networking Basics",
+      "provider": "Cisco NetAcad",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        23,
+        25,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Cisco / Credly Digital Badge",
+      "url": "https://www.netacad.com/courses/linux-essentials"
+    },
+    {
+      "id": "cisco-linux-unhatched",
+      "priority13": false,
+      "title": "Cisco NDG Linux Unhatched — Command Line Foundations",
+      "provider": "Cisco NetAcad",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        23,
+        25
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Cisco NetAcad Completion Credential",
+      "url": "https://www.netacad.com/"
+    },
+    {
+      "id": "lf-intro-linux-k8s",
+      "priority13": false,
+      "title": "Linux Foundation — Intro to Linux & Intro to Kubernetes Badges",
+      "provider": "Linux Foundation",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        24,
+        25,
+        26
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Official Vendor Badge",
+      "proofType": "Free LF Training Learning Badge (not paid LFCA exam)",
+      "url": "https://training.linuxfoundation.org/resources/lfca-free-resources/"
+    },
+    {
+      "id": "lf-opentelemetry",
+      "priority13": false,
+      "title": "Linux Foundation / OpenTelemetry — Getting Started with OpenTelemetry",
+      "provider": "Linux Foundation",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        25,
+        26
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Completion Certificate",
+      "proofType": "Official OpenTelemetry / LF Training Completion",
+      "url": "https://opentelemetry.io/training/"
+    },
+    {
+      "id": "sl-docker-devops",
+      "priority13": false,
+      "title": "Simplilearn SkillUp — Docker, CI/CD, Terraform & System Design Certificates",
+      "provider": "Simplilearn SkillUp",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 8,
+      "tierLabel": "Free Course Certificate",
+      "proofType": "Free Course Certificate",
+      "url": "https://www.simplilearn.com/skillup-free-online-courses"
+    },
+    {
+      "id": "ibm-skillsbuild",
+      "priority13": false,
+      "title": "IBM SkillsBuild — Cloud Computing, Docker/Kubernetes & Web Dev Badges",
+      "provider": "IBM SkillsBuild",
+      "category": "Cloud & DevOps",
+      "weeks": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Credly Digital Badge",
+      "proofType": "Verifiable IBM Credly Digital Badge",
+      "url": "https://skillsbuild.org/"
+    },
+    {
+      "id": "anthropic-claude-academy",
+      "priority13": false,
+      "title": "Anthropic Claude Academy — Claude 101, Claude API & Claude Code Skills",
+      "provider": "Anthropic Claude Academy",
+      "category": "CS & AI Skills",
+      "weeks": [
+        14,
+        16,
+        17,
+        25,
+        26,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Verifiable AI Credential",
+      "proofType": "Verifiable Digital Badge",
+      "url": "https://academy.claude.com/"
+    },
+    {
+      "id": "google-skills-ai",
+      "priority13": false,
+      "title": "Google Skills & Google Education — Generative AI & Developer Tracks",
+      "provider": "Google Skills",
+      "category": "CS & AI Skills",
+      "weeks": [
+        16,
+        23,
+        24,
+        27
+      ],
+      "cost": "Free",
+      "points": 20,
+      "tierLabel": "Shareable Google Skill Badge",
+      "proofType": "Shareable Google Skill Badge",
+      "url": "https://www.skills.google/"
+    }
+  ],
+  "rankingSystem": {
+    "maxPoints": 1000,
+    "categories": [
+      {
+        "id": "projects",
+        "label": "Practical projects",
+        "max": 300,
+        "desc": "Working builds, substantial projects (30–50 pts) & verified deployments (20 pts)."
+      },
+      {
+        "id": "assessments",
+        "label": "Technical assessments",
+        "max": 250,
+        "desc": "Passing weekly 70-mark exams (15–20 pts) & mock interviews (10 pts)."
+      },
+      {
+        "id": "certificates",
+        "label": "Verified certificates & badges",
+        "max": 200,
+        "desc": "freeCodeCamp (25), vendor badges (20), HackerRank (15), completion certs (8)."
+      },
+      {
+        "id": "dsa",
+        "label": "DSA & coding challenges",
+        "max": 150,
+        "desc": "1 pt per solved LeetCode challenge in Weeks 1–10 (up to 150 pts)."
+      },
+      {
+        "id": "github",
+        "label": "GitHub, docs & consistency",
+        "max": 100,
+        "desc": "Verified study commits/links, technical documentation (5 pts) & daily streaks."
+      }
+    ],
+    "pointRules": [
+      {
+        "achievement": "freeCodeCamp verified certification",
+        "points": "25"
+      },
+      {
+        "achievement": "Official vendor digital badge (AWS, Microsoft, MongoDB, LF, Cisco)",
+        "points": "20"
+      },
+      {
+        "achievement": "HackerRank skills certification",
+        "points": "15"
+      },
+      {
+        "achievement": "Free course completion certificate (Saylor, SkillUp, etc.)",
+        "points": "8"
+      },
+      {
+        "achievement": "Complete a substantial project",
+        "points": "30–50"
+      },
+      {
+        "achievement": "Pass a weekly technical assessment",
+        "points": "15–20"
+      },
+      {
+        "achievement": "Complete a DSA challenge",
+        "points": "1"
+      },
+      {
+        "achievement": "Complete a mock technical interview",
+        "points": "10"
+      },
+      {
+        "achievement": "Publish quality technical documentation",
+        "points": "5"
+      },
+      {
+        "achievement": "Complete a verified deployment",
+        "points": "20"
+      }
+    ],
+    "antiGamingRules": [
+      "No points for simply enrolling.",
+      "No points for watching videos without completing the assessment.",
+      "A credential must have a verifiable issuer link or certificate ID.",
+      "Duplicate certificates for the same skill do not earn repeated full points.",
+      "Paid credentials are not necessary to reach Diamond Developer.",
+      "A project must actually work (and deploy for Platinum/Diamond) to earn project points."
+    ],
+    "ranks": [
+      {
+        "name": "Bronze Developer",
+        "min": 0,
+        "max": 199,
+        "summary": "Foundations completed. Basic coding and introductory credentials.",
+        "gate": "None"
+      },
+      {
+        "name": "Silver Developer",
+        "min": 200,
+        "max": 399,
+        "summary": "Can independently implement common frontend and backend features.",
+        "gate": "None"
+      },
+      {
+        "name": "Gold Developer",
+        "min": 400,
+        "max": 599,
+        "summary": "Can build and test complete applications with database integration.",
+        "gate": "Requires at least 1 completed Full-Stack project"
+      },
+      {
+        "name": "Platinum Developer",
+        "min": 600,
+        "max": 799,
+        "summary": "Can deploy, debug, secure and explain production-style applications.",
+        "gate": "Requires a deployed, tested project"
+      },
+      {
+        "name": "Diamond Developer",
+        "min": 800,
+        "max": 1000,
+        "summary": "Strong practical portfolio, verified credentials, technical assessments and interview readiness.",
+        "gate": "Requires a successful capstone defence & mock interview"
+      }
+    ],
+    "recommendedOrder": [
+      "1. freeCodeCamp Responsive Web Design (Weeks 11–12)",
+      "2. freeCodeCamp JavaScript Algorithms & Data Structures (Weeks 13–14)",
+      "3. HackerRank Java + Problem Solving Skills Certifications (Weeks 1–10)",
+      "4. freeCodeCamp Relational Databases (Weeks 18 & 21)",
+      "5. freeCodeCamp Back-End Development and APIs (Weeks 17–20)",
+      "Then collect MongoDB, AWS Skill Builder, Microsoft Applied Skills & Linux Foundation badges as you cover Weeks 22–26. Focus on 8–12 meaningful credentials + strong capstone rather than 40 weak certificates."
+    ],
+    "sectionPlan": [
+      {
+        "section": "Weeks 1–10: Java + DSA",
+        "target": "Saylor CS102 Java + HackerRank Java & Problem Solving"
+      },
+      {
+        "section": "Weeks 11–12: HTML + CSS",
+        "target": "freeCodeCamp Responsive Web Design"
+      },
+      {
+        "section": "Weeks 13–16: JavaScript + React + Next.js",
+        "target": "freeCodeCamp JavaScript + Front-End Libraries (plus TS/Next.js practical portfolio)"
+      },
+      {
+        "section": "Weeks 17–20: Node + APIs + Security + Testing",
+        "target": "freeCodeCamp Back-End Development and APIs + InfoSec/QA + HackerRank REST API"
+      },
+      {
+        "section": "Weeks 21–22: Databases",
+        "target": "freeCodeCamp Relational Databases + HackerRank SQL + MongoDB Skill Badges"
+      },
+      {
+        "section": "Weeks 23–24: AWS + Azure",
+        "target": "AWS Training Badges + Microsoft Applied Skills"
+      },
+      {
+        "section": "Week 25: DevOps",
+        "target": "Linux Foundation DevOps/SRE + Cisco/LF Linux learning badge (+ practical Docker/CI/Terraform assessment)"
+      },
+      {
+        "section": "Week 26: System Design",
+        "target": "Architecture assessment and portfolio review (no paid vendor cert needed)"
+      },
+      {
+        "section": "Week 27: Capstone",
+        "target": "Final project capstone defence + Diamond Developer milestone verification"
+      }
+    ]
+  },
+  "certWarnings": {
+    "postmanNotice": "Postman Warning: The legacy Postman API Fundamentals Student Expert badge is being sunsetted. Use the official Postman Learning Hub for API learning and practical assessment instead.",
+    "githubStudentPackNote": "Student Bonus: MongoDB states that students with a verified GitHub Student Developer Pack may qualify for a free MongoDB Associate certification voucher (conditional, verify eligibility at https://education.github.com/pack before paying).",
+    "paidTraps": [
+      {
+        "credential": "AWS Certified Cloud Practitioner",
+        "freePart": "Preparation courses & selected Training Badges",
+        "paidPart": "Official AWS certification exam"
+      },
+      {
+        "credential": "AWS Solutions Architect Associate",
+        "freePart": "Skill Builder training resources",
+        "paidPart": "Official certification exam"
+      },
+      {
+        "credential": "Microsoft Azure Role-Based Certifications",
+        "freePart": "Microsoft Learn paths (plus Applied Skills labs where free)",
+        "paidPart": "Proctored role-based exams (AZ-104/204)"
+      },
+      {
+        "credential": "MongoDB Associate Certifications",
+        "freePart": "MongoDB University lessons & Skill Badges",
+        "paidPart": "Proctored exam (unless GitHub Student Pack voucher applies)"
+      },
+      {
+        "credential": "Linux Foundation LFCA",
+        "freePart": "LFCA free training resources & intro badges",
+        "paidPart": "Official proctored LFCA exam"
+      },
+      {
+        "credential": "Google Cloud Professional Certificates",
+        "freePart": "Selected learning tracks & skill badges",
+        "paidPart": "Pro exam & paid subscription tiers"
+      }
+    ],
+    "practicalOnlyTechs": [
+      {
+        "tech": "TypeScript",
+        "guidance": "No strong free vendor cert — prove mastery with TypeScript Handbook + strict React/Node projects.",
+        "url": "https://www.typescriptlang.org/docs/"
+      },
+      {
+        "tech": "Next.js",
+        "guidance": "No strong free vendor cert — prove mastery with Next.js Learn + deployed App Router project.",
+        "url": "https://nextjs.org/learn"
+      },
+      {
+        "tech": "Docker & Docker Compose",
+        "guidance": "No broadly recognised free Docker cert — use multi-container working builds as proof.",
+        "url": "https://docs.docker.com/compose/"
+      },
+      {
+        "tech": "GitHub Actions CI/CD",
+        "guidance": "No separate free cert — show green CI pipelines running lint, build & automated tests.",
+        "url": "https://docs.github.com/actions"
+      },
+      {
+        "tech": "Terraform (IaC)",
+        "guidance": "No free HashiCorp cert exam — prove mastery via reproducible Terraform repo modules.",
+        "url": "https://developer.hashicorp.com/terraform/tutorials"
+      },
+      {
+        "tech": "Nginx / HTTPS & System Design",
+        "guidance": "No certificate substitutes for defending an architecture diagram, load/latency math, and TLS deployment.",
+        "url": "https://roadmap.sh/system-design"
+      }
+    ]
+  }
 };

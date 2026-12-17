@@ -1,4 +1,66 @@
 (function () {
+  function buildWeekCertificationsHtml(weekNum) {
+    const escape = window.APP_DETAIL.escapeHtml;
+    const allCerts = window.APP_DATA?.resources?.certifications || [];
+    const weekCerts = allCerts.filter((c) => Array.isArray(c.weeks) && c.weeks.includes(weekNum));
+    const displayCerts = weekCerts.length ? weekCerts : allCerts.filter((c) => c.priority13).slice(0, 4);
+    const certMap = window.APP_STORAGE.getCertifications();
+    const earnedCount = displayCerts.filter((c) => certMap[c.id]?.earned).length;
+    const sectionTarget = (window.APP_DATA?.resources?.rankingSystem?.sectionPlan || []).find((s) => {
+      if (weekNum <= 10) return s.section.startsWith("Weeks 1–10");
+      if (weekNum <= 12) return s.section.startsWith("Weeks 11–12");
+      if (weekNum <= 16) return s.section.startsWith("Weeks 13–16");
+      if (weekNum <= 20) return s.section.startsWith("Weeks 17–20");
+      if (weekNum <= 22) return s.section.startsWith("Weeks 21–22");
+      if (weekNum <= 24) return s.section.startsWith("Weeks 23–24");
+      return s.section.startsWith(`Week ${weekNum}:`);
+    });
+
+    const cardsHtml = displayCerts
+      .map((c) => {
+        const rec = certMap[c.id] || {};
+        const earned = Boolean(rec.earned);
+        return `
+          <div class="question" style="align-items:flex-start;flex-direction:column;gap:8px;${earned ? "background:#f6fef9;border-color:#a7f3d0;" : ""}">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <div class="cert-provider-row" style="margin-bottom:3px;">
+                  <span>${escape(c.provider)}</span>
+                  <span class="cert-points-pill">+${Number(c.points || 0)} pts</span>
+                  <span class="cert-free-pill">${escape(c.cost || "Free")}</span>
+                  ${c.priority13 ? `<span class="tag">Core 13</span>` : ""}
+                </div>
+                <div style="font-weight:750;font-size:13px;color:var(--ink);">${escape(c.title)}</div>
+                <div class="small">${escape(c.proofType || "Verified Free Certificate")}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <label class="small" style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;color:${earned ? "#047857" : "var(--ink)"};">
+                  <input type="checkbox" data-day-cert-toggle="${escape(c.id)}" ${earned ? "checked" : ""}>
+                  ${earned ? "Earned ✓" : "Earned"}
+                </label>
+                <a class="action sm" href="${escape(c.url)}" target="_blank" rel="noopener noreferrer">Claim / Start ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    return {
+      earnedCount,
+      totalCount: displayCerts.length,
+      html: `
+        ${sectionTarget ? `<div class="callout" style="margin:0 0 10px;font-size:12.5px;"><strong>${escape(sectionTarget.section)} Target:</strong> ${escape(sectionTarget.target)}</div>` : ""}
+        <p class="small" style="margin:0 0 10px;">Only genuinely free credentials or assessed skill badges count toward the 1,000-point ranking (no points for simply enrolling or watching videos).</p>
+        ${cardsHtml}
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="action sm" id="openRankingPageBtn">Open 1,000-Pt Ranking Page ↗</button>
+          <button type="button" class="action sm primary" id="openAllCertsBtn">View All ${allCerts.length} Free Certifications ↗</button>
+        </div>
+      `
+    };
+  }
+
   function formatBytes(bytes) {
     if (!bytes || bytes < 1024) return `${bytes || 0} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -57,7 +119,7 @@
       <section class="cta-spotlight" aria-label="Daily Assignment and Deliverable Submission">
         <div class="cta-spotlight-grid">
           <div>
-            <span class="cta-eyebrow">🎯 Today&apos;s Primary CTA · Assignment &amp; Deliverable</span>
+            <span class="cta-eyebrow">🎯 Today&apos;s Assignment &amp; Deliverable</span>
             <h3 class="cta-deliverable-title">${escape(item.deliverable || item.topic)}</h3>
             ${bulletsHtml}
           </div>
@@ -537,6 +599,8 @@
       }
     `;
 
+    const weekCertData = buildWeekCertificationsHtml(item.week);
+
     const accordionsHtml = isFullStack
       ? `
         <div class="accordion-stack">
@@ -566,6 +630,13 @@
             <div class="day-accordion-body">
               <p style="margin:0 0 8px;">${escape(item.test || item.deliverable || "Verify clean build, zero console/type errors, and push today's deliverable to GitHub.")}</p>
               <p class="small" style="margin:0;">Full-Stack review cycle: Same day (rebuild feature from blank file) → Next day (review architecture & edge cases) → End of week (deploy & run production build checks).</p>
+            </div>
+          </details>
+
+          <details class="day-accordion">
+            <summary>5. Gain Free Certifications · Proof for This Week (${weekCertData.earnedCount}/${weekCertData.totalCount} earned)</summary>
+            <div class="day-accordion-body">
+              ${weekCertData.html}
             </div>
           </details>
         </div>
@@ -599,6 +670,13 @@
             <div class="day-accordion-body">
               <p style="margin:0 0 8px;">${escape(item.test)}</p>
               <p class="small" style="margin:0;">Spaced revision: Same day (rewrite template) → Next day (15–20m recall) → Day 3 (2 solved Qs from memory) → Day 7 (mixed quiz) → Day 14 (new pattern problem).</p>
+            </div>
+          </details>
+
+          <details class="day-accordion">
+            <summary>5. Gain Free Certifications · Target Credentials (${weekCertData.earnedCount}/${weekCertData.totalCount} earned)</summary>
+            <div class="day-accordion-body">
+              ${weekCertData.html}
             </div>
           </details>
         </div>
@@ -761,6 +839,29 @@
         }
       });
     });
+
+    el.querySelectorAll("[data-day-cert-toggle]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        window.APP_STORAGE.updateCertification(cb.dataset.dayCertToggle, { earned: cb.checked });
+        onChange();
+      });
+    });
+
+    const openRankingPageBtn = document.getElementById("openRankingPageBtn");
+    if (openRankingPageBtn) {
+      openRankingPageBtn.addEventListener("click", () => {
+        document.querySelector('.tab[data-view="ranking"]')?.click();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const openAllCertsBtn = document.getElementById("openAllCertsBtn");
+    if (openAllCertsBtn) {
+      openAllCertsBtn.addEventListener("click", () => {
+        document.querySelector('.tab[data-view="resources"]')?.click();
+        document.getElementById("certificationsHubPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
 
     wireSubmissionControls({ date, rec, onChange });
   }
