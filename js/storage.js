@@ -1,0 +1,883 @@
+(function () {
+  const STORE_KEY = "engTrainingProfiles_v1";
+  const LEGACY_KEY = "engTrainingState";
+
+  function makeInitialDays() {
+    const days = {};
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "{}");
+      Object.entries(legacy).forEach(([date, val]) => {
+        if (val && val.done) {
+          days[date] = {
+            ...(days[date] || {}),
+            done: true,
+            skipped: false,
+            checklist: {},
+            questions: {}
+          };
+        }
+      });
+    } catch (_) {
+      // Ignore corrupt legacy state
+    }
+    return days;
+  }
+
+  function createDefaultStore() {
+    const id = "user_default";
+    return {
+      activeUserId: id,
+      users: {
+        [id]: {
+          id,
+          name: "Learner",
+          role: "Full-Stack Engineering Trainee",
+          pin: "",
+          createdAt: new Date().toISOString(),
+          days: makeInitialDays()
+        }
+      }
+    };
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.users && parsed.activeUserId && parsed.users[parsed.activeUserId]) {
+          // Clean up stale placeholder Spring Break entry & legacy non-holiday Holiday entries
+          Object.values(parsed.users).forEach((u) => {
+            if (u.days?.["2027-03-22"]?.skipReason === "Spring Break / Buffer Day") {
+              delete u.days["2027-03-22"];
+            }
+            Object.entries(u.customSchedules || {}).forEach(([d, cs]) => {
+              if (cs && cs.phase === "Holiday" && !cs.isHoliday) {
+                cs.isHoliday = true;
+                cs.checklist = [];
+                cs.questions = [];
+                if (u.days?.[d]) u.days[d].skipped = true;
+              }
+            });
+            // Repair legacy partial reclaim on 2027-01-15 where 2027-01-18 Kadane had stayed in Week 2
+            if (
+              u.customSchedules?.["2027-01-15"]?.shiftedFrom === "2027-01-16" &&
+              u.removedDates?.["2027-01-16"] &&
+              !u.customSchedules?.["2027-01-18"]
+            ) {
+              const base = window.APP_DATA?.schedule || [];
+              const baseMap = Object.fromEntries(base.map((x) => [x.date, x]));
+              const chainSrc = ["2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21", "2027-01-22", "2027-01-23"];
+              const chainDest = ["2027-01-16", "2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21", "2027-01-22"];
+              delete u.removedDates["2027-01-16"];
+              chainSrc.forEach((srcDate, idx) => {
+                const destDate = chainDest[idx];
+                const srcItem = baseMap[srcDate];
+                if (!srcItem) return;
+                const dow = new Date(destDate + "T12:00:00Z").getUTCDay();
+                u.customSchedules[destDate] = {
+                  ...JSON.parse(JSON.stringify(srcItem)),
+                  date: destDate,
+                  isCustom: true,
+                  isHoliday: false,
+                  shiftedFrom: srcDate,
+                  isWorkingSaturday: dow === 6,
+                  isWorkingSunday: dow === 0
+                };
+              });
+              delete u.customSchedules["2027-01-23"];
+              u.removedDates["2027-01-23"] = true;
+            }
+            // Sync originalDate / shiftedFrom / isCustom / title on customSchedules matching base curriculum
+            const baseList = window.APP_DATA?.schedule || [];
+            Object.entries(u.customSchedules || {}).forEach(([d, cs]) => {
+              if (!cs || cs.isHoliday) return;
+              const match = baseList.find((b) => !b.isHoliday && b.topic === cs.topic);
+              if (match) {
+                cs.title = match.title;
+                if (match.originalDate) {
+                  cs.originalDate = match.originalDate;
+                  const backHome = d === match.originalDate;
+                  cs.shiftedFrom = backHome ? "" : match.originalDate;
+                  cs.isCustom = !backHome;
+                }
+              }
+            });
+          });
+          saveStore(parsed);
+          return parsed;
+        }
+      }
+    } catch (_) {
+      // Fall back to fresh store
+    }
+    const fresh = createDefaultStore();
+    saveStore(fresh);
+    return fresh;
+  }
+
+  function saveStore(store) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      return true;
+    } catch (err) {
+      console.warn("Storage save warning:", err);
+      return false;
+    }
+  }
+
+  let store = loadStore();
+
+  function getActiveUser() {
+    return store.users[store.activeUserId];
+  }
+
+  function getAllUsers() {
+    return Object.values(store.users);
+  }
+
+  function getDayRecord(date) {
+    const user = getActiveUser();
+    return user.days[date] || {
+      done: false,
+      skipped: false,
+      skipType: "Holiday",
+      skipReason: "",
+      checklist: {},
+      questions: {},
+      notes: "",
+      hours: "",
+      submission: null
+    };
+  }
+
+  function updateDayRecord(date, patch) {
+    const user = getActiveUser();
+    const prev = getDayRecord(date);
+    user.days[date] = {
+      ...prev,
+      ...patch,
+      updatedAt: new Date().toISOString()
+    };
+    saveStore(store);
+  }
+
+  function getDayMetrics(date, item) {
+    const rec = getDayRecord(date);
+    if (item?.isHoliday) {
+      const official = window.APP_DATA?.officialHolidays?.[date];
+      return {
+        status: "skipped",
+        pct: 0,
+        isSkipped: true,
+        isOfficialHoliday: true,
+        skipType: "Holiday",
+        skipReason: official?.reason || item.topic,
+        doneChecklist: 0,
+        totalChecklist: 0,
+        solvedQuestions: 0,
+        totalQuestions: 0,
+        completedItems: 0,
+        totalItems: 0,
+        notes: rec.notes || "",
+        hours: rec.hours || "",
+        updatedAt: rec.updatedAt || "",
+        record: rec
+      };
+    }
+
+    const totalChecklist = item?.checklist?.length || 0;
+    const totalQuestions = item?.questions?.length || 0;
+    const totalItems = totalChecklist + totalQuestions;
+
+    let doneChecklist = 0;
+    if (item?.checklist) {
+      item.checklist.forEach((_, i) => {
+        if (rec.done || rec.checklist?.[i]) doneChecklist += 1;
+      });
+    }
+
+    let solvedQuestions = 0;
+    if (item?.questions) {
+      item.questions.forEach((q) => {
+        const name = typeof q === "string" ? q : q.name;
+        if (rec.done || rec.questions?.[name]) solvedQuestions += 1;
+      });
+    }
+
+    const completedItems = doneChecklist + solvedQuestions;
+    const isSkipped = !!rec.skipped;
+
+    let pct = 0;
+    if (!isSkipped) {
+      if (rec.done) {
+        pct = 100;
+      } else if (totalItems > 0) {
+        pct = Math.round((completedItems / totalItems) * 100);
+      }
+    }
+
+    let status = "planned";
+    if (isSkipped) status = "skipped";
+    else if (pct >= 100 || rec.done) status = "done";
+    else if (pct > 0) status = "partial";
+
+    return {
+      status,
+      pct,
+      isSkipped,
+      skipType: rec.skipType || "Holiday",
+      skipReason: rec.skipReason || "",
+      doneChecklist,
+      totalChecklist,
+      solvedQuestions,
+      totalQuestions,
+      completedItems,
+      totalItems,
+      notes: rec.notes || "",
+      hours: rec.hours || "",
+      updatedAt: rec.updatedAt || "",
+      record: rec
+    };
+  }
+
+  function getEffectiveSchedule() {
+    const user = getActiveUser();
+    const base = window.APP_DATA?.schedule || [];
+    const custom = user?.customSchedules || {};
+    const removed = user?.removedDates || {};
+    const map = new Map();
+    base.forEach((item) => {
+      if (!removed[item.date]) map.set(item.date, item);
+    });
+    Object.entries(custom).forEach(([date, item]) => {
+      map.set(date, { ...item, date, isCustom: item.isCustom !== false });
+    });
+    return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function saveCustomSchedule(date, payload) {
+    const user = getActiveUser();
+    if (!user.customSchedules) user.customSchedules = {};
+    if (user.removedDates && user.removedDates[date]) {
+      delete user.removedDates[date];
+    }
+    user.customSchedules[date] = {
+      ...payload,
+      date,
+      isCustom: true
+    };
+    saveStore(store);
+  }
+
+  function deleteCustomSchedule(date) {
+    const user = getActiveUser();
+    if (user.customSchedules && user.customSchedules[date]) {
+      delete user.customSchedules[date];
+      saveStore(store);
+    }
+  }
+
+  function computeOverallStats() {
+    const schedule = getEffectiveSchedule();
+    let completedDays = 0;
+    let partialDays = 0;
+    let skippedDays = 0;
+    let totalQuestions = 0;
+    let solvedQuestions = 0;
+    let dsaTotal = 0;
+    let dsaDoneSum = 0;
+    let fsTotal = 0;
+    let fsDoneSum = 0;
+    let activePctSum = 0;
+    let streak = 0;
+    let maxStreak = 0;
+
+    schedule.forEach((item) => {
+      const m = getDayMetrics(item.date, item);
+      totalQuestions += m.totalQuestions;
+      solvedQuestions += m.solvedQuestions;
+
+      if (m.isSkipped) {
+        skippedDays += 1;
+      } else {
+        activePctSum += m.pct;
+        if (m.status === "done") {
+          completedDays += 1;
+          streak += 1;
+          if (streak > maxStreak) maxStreak = streak;
+        } else {
+          if (m.status === "partial") partialDays += 1;
+          streak = 0;
+        }
+        if (item.phase === "DSA") {
+          dsaTotal += 1;
+          dsaDoneSum += m.pct;
+        } else if (item.phase === "Full Stack") {
+          fsTotal += 1;
+          fsDoneSum += m.pct;
+        }
+      }
+    });
+
+    const activeDays = Math.max(0, schedule.length - skippedDays);
+    const overallPct = activeDays > 0 ? Math.round(activePctSum / activeDays) : 0;
+    const remainingDays = Math.max(0, activeDays - completedDays);
+
+    return {
+      totalScheduled: schedule.length,
+      activeDays,
+      completedDays,
+      partialDays,
+      skippedDays,
+      remainingDays,
+      overallPct,
+      totalQuestions,
+      solvedQuestions,
+      dsaPct: dsaTotal > 0 ? Math.round(dsaDoneSum / dsaTotal) : 0,
+      fullstackPct: fsTotal > 0 ? Math.round(fsDoneSum / fsTotal) : 0,
+      maxStreak
+    };
+  }
+
+  function createProfile({ name, role, pin }) {
+    const cleanName = (name || "").trim();
+    if (!cleanName) return { ok: false, error: "Please enter a display name." };
+    const id = "user_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    store.users[id] = {
+      id,
+      name: cleanName,
+      role: (role || "Full-Stack Engineering Trainee").trim(),
+      pin: (pin || "").trim(),
+      createdAt: new Date().toISOString(),
+      days: makeInitialDays()
+    };
+    store.activeUserId = id;
+    saveStore(store);
+    return { ok: true, user: store.users[id] };
+  }
+
+  function switchProfile(userId, pinAttempt = "") {
+    const target = store.users[userId];
+    if (!target) return { ok: false, error: "Profile not found." };
+    if (target.pin && target.pin !== pinAttempt) {
+      return { ok: false, requiresPin: true, error: "Incorrect PIN for this profile." };
+    }
+    store.activeUserId = userId;
+    saveStore(store);
+    return { ok: true, user: target };
+  }
+
+  function deleteProfile(userId) {
+    const ids = Object.keys(store.users);
+    if (ids.length <= 1) return { ok: false, error: "At least one profile must remain." };
+    delete store.users[userId];
+    if (store.activeUserId === userId) {
+      store.activeUserId = Object.keys(store.users)[0];
+    }
+    saveStore(store);
+    return { ok: true };
+  }
+
+  function exportActiveProfile() {
+    const user = getActiveUser();
+    return JSON.stringify({ exportedAt: new Date().toISOString(), profile: user }, null, 2);
+  }
+
+  function importProfileJson(jsonText) {
+    try {
+      const parsed = JSON.parse(jsonText);
+      const profile = parsed.profile || parsed;
+      if (!profile || typeof profile.days !== "object" || !profile.name) {
+        return { ok: false, error: "Invalid profile backup JSON." };
+      }
+      const user = getActiveUser();
+      user.days = profile.days;
+      if (profile.customSchedules && typeof profile.customSchedules === "object") {
+        user.customSchedules = profile.customSchedules;
+      }
+      if (profile.role) user.role = profile.role;
+      saveStore(store);
+      return { ok: true };
+    } catch (_) {
+      return { ok: false, error: "Could not parse JSON file." };
+    }
+  }
+
+  function addDaysIso(iso, n) {
+    const d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function snapshotForUndo(user) {
+    user.lastScheduleBackup = {
+      savedAt: new Date().toISOString(),
+      customSchedules: JSON.parse(JSON.stringify(user.customSchedules || {})),
+      removedDates: JSON.parse(JSON.stringify(user.removedDates || {})),
+      days: JSON.parse(JSON.stringify(user.days || {}))
+    };
+  }
+
+  function hasRescheduleBackup() {
+    return !!getActiveUser()?.lastScheduleBackup;
+  }
+
+  function undoLastReschedule() {
+    const user = getActiveUser();
+    if (!user?.lastScheduleBackup) return { ok: false, error: "Nothing to undo." };
+    user.customSchedules = user.lastScheduleBackup.customSchedules || {};
+    user.removedDates = user.lastScheduleBackup.removedDates || {};
+    user.days = user.lastScheduleBackup.days || {};
+    delete user.lastScheduleBackup;
+    saveStore(store);
+    return { ok: true };
+  }
+
+  function makeHolidayOverride(week, date, skipType, skipReason, noteText, shiftedTo = "", shiftedTitle = "") {
+    const cleanReason = (skipReason || "").trim();
+    const typeLabel = skipType || "Holiday";
+    const title = cleanReason
+      ? cleanReason.toLowerCase().includes(typeLabel.toLowerCase())
+        ? cleanReason
+        : `${cleanReason} · ${typeLabel}`
+      : `Scheduled ${typeLabel}`;
+    return {
+      date,
+      week,
+      phase: "Holiday",
+      isHoliday: true,
+      isCustom: true,
+      shiftedTo,
+      shiftedTitle,
+      title,
+      topic: noteText || `${cleanReason || typeLabel} — study plan adjusted`,
+      learn: `Marked as ${typeLabel}${cleanReason ? ` (${cleanReason})` : ""}. ${noteText || ""}`.trim(),
+      checklist: [],
+      questions: [],
+      test: "Holiday / Off day",
+      youtube: [],
+      pdfs: [],
+      blogs: []
+    };
+  }
+
+  function buildMovedLesson(lesson, destDate) {
+    const dow = new Date(destDate + "T12:00:00Z").getUTCDay();
+    const orig = lesson.originalDate || lesson.date;
+    const isBackHome = destDate === orig;
+    return {
+      ...JSON.parse(JSON.stringify(lesson)),
+      date: destDate,
+      originalDate: orig,
+      isCustom: !isBackHome,
+      isHoliday: false,
+      shiftedFrom: isBackHome ? "" : orig,
+      isWorkingSaturday: dow === 6,
+      isWorkingSunday: dow === 0
+    };
+  }
+
+  function shiftWeekFromDate(fromDate, skipType = "Holiday", skipReason = "") {
+    const user = getActiveUser();
+    const schedule = getEffectiveSchedule();
+    const byDate = Object.fromEntries(schedule.map((x) => [x.date, x]));
+    const startItem = byDate[fromDate];
+    if (!startItem || startItem.isHoliday) {
+      return { ok: false, error: "No active study plan on this date to shift." };
+    }
+
+    const weekNum = startItem.week;
+    const itemsToShift = schedule.filter(
+      (x) => x.week === weekNum && x.date >= fromDate && !x.isHoliday
+    );
+    if (!itemsToShift.length) {
+      return { ok: false, error: "No remaining lessons in this week to shift." };
+    }
+
+    snapshotForUndo(user);
+    if (!user.customSchedules) user.customSchedules = {};
+
+    // Find next N available dates after fromDate that are not holidays or already user-skipped
+    const targetDates = [];
+    let cursor = fromDate;
+    for (let guard = 0; guard < 21 && targetDates.length < itemsToShift.length; guard++) {
+      cursor = addDaysIso(cursor, 1);
+      const existing = byDate[cursor];
+      const rec = user.days?.[cursor];
+      if (existing?.isHoliday || rec?.skipped) continue;
+      targetDates.push(cursor);
+    }
+
+    if (targetDates.length < itemsToShift.length) {
+      return { ok: false, error: "Could not find enough available days to shift." };
+    }
+
+    const oldDaysSnapshot = JSON.parse(JSON.stringify(user.days || {}));
+
+    // Place each shifted lesson onto its new date
+    itemsToShift.forEach((lesson, idx) => {
+      const destDate = targetDates[idx];
+      user.customSchedules[destDate] = buildMovedLesson(lesson, destDate);
+      // Carry over non-skip progress from lesson's previous date if present
+      const prevRec = oldDaysSnapshot[lesson.date];
+      if (prevRec && (prevRec.done || Object.keys(prevRec.checklist || {}).length || Object.keys(prevRec.questions || {}).length || prevRec.notes)) {
+        user.days[destDate] = {
+          ...prevRec,
+          skipped: false
+        };
+      } else if (user.days[destDate]) {
+        user.days[destDate].skipped = false;
+      }
+    });
+
+    // Mark fromDate as a Holiday
+    const summaryText = `Shifted Week ${weekNum} forward (${fromDate.slice(5)} → ${targetDates[0].slice(5)}..${targetDates[targetDates.length - 1].slice(5)})`;
+    user.customSchedules[fromDate] = makeHolidayOverride(
+      weekNum,
+      fromDate,
+      skipType,
+      skipReason,
+      summaryText,
+      targetDates[0],
+      startItem.title
+    );
+    user.days[fromDate] = {
+      ...(user.days[fromDate] || {}),
+      done: false,
+      skipped: true,
+      skipType: skipType || "Holiday",
+      skipReason: skipReason || ""
+    };
+
+    saveStore(store);
+    return { ok: true, shiftedCount: itemsToShift.length, lastTarget: targetDates[targetDates.length - 1] };
+  }
+
+  function moveDayToDate(fromDate, toDate, skipType = "Holiday", skipReason = "") {
+    if (!toDate || toDate === fromDate) {
+      return { ok: false, error: "Please choose a different target date." };
+    }
+    const user = getActiveUser();
+    const schedule = getEffectiveSchedule();
+    const byDate = Object.fromEntries(schedule.map((x) => [x.date, x]));
+    const sourceItem = byDate[fromDate];
+    if (!sourceItem || sourceItem.isHoliday) {
+      return { ok: false, error: "No active study plan on this date to move." };
+    }
+
+    snapshotForUndo(user);
+    if (!user.customSchedules) user.customSchedules = {};
+
+    const oldRec = user.days?.[fromDate] ? JSON.parse(JSON.stringify(user.days[fromDate])) : null;
+
+    user.customSchedules[toDate] = buildMovedLesson(sourceItem, toDate);
+
+    if (oldRec && (oldRec.done || Object.keys(oldRec.checklist || {}).length || Object.keys(oldRec.questions || {}).length || oldRec.notes)) {
+      user.days[toDate] = { ...oldRec, skipped: false };
+    } else if (user.days[toDate]) {
+      user.days[toDate].skipped = false;
+    }
+
+    user.customSchedules[fromDate] = makeHolidayOverride(
+      sourceItem.week,
+      fromDate,
+      skipType,
+      skipReason,
+      `Study plan moved to ${toDate}`,
+      toDate,
+      sourceItem.title
+    );
+    user.days[fromDate] = {
+      ...(user.days[fromDate] || {}),
+      done: false,
+      skipped: true,
+      skipType: skipType || "Holiday",
+      skipReason: skipReason || ""
+    };
+
+    saveStore(store);
+    return { ok: true, toDate };
+  }
+
+  function removeHolidayOnly(holidayDate) {
+    const user = getActiveUser();
+    snapshotForUndo(user);
+    if (!user.removedDates) user.removedDates = {};
+    if (user.customSchedules && user.customSchedules[holidayDate]) {
+      delete user.customSchedules[holidayDate];
+    }
+    user.removedDates[holidayDate] = true;
+    if (user.days && user.days[holidayDate]) {
+      user.days[holidayDate].skipped = false;
+      user.days[holidayDate].skipReason = "";
+    }
+    saveStore(store);
+    return { ok: true };
+  }
+
+  function findReclaimMakeupDay(schedule, holidayDate) {
+    let cursorDate = holidayDate;
+    let chosen = null;
+
+    for (let guard = 0; guard < 10; guard++) {
+      const nextMakeup = schedule.find(
+        (x) => !x.isHoliday && (x.isWorkingSaturday || x.isWorkingSunday) && x.date > cursorDate
+      );
+      if (!nextMakeup) break;
+      chosen = nextMakeup;
+
+      // Check if the week on this makeup day still spills onto dates after nextMakeup.date
+      const spillsFurther = schedule.some(
+        (x) => !x.isHoliday && x.week === nextMakeup.week && x.date > nextMakeup.date
+      );
+      if (!spillsFurther) break;
+      cursorDate = nextMakeup.date;
+    }
+
+    return chosen;
+  }
+
+  function reclaimHoliday(holidayDate) {
+    const user = getActiveUser();
+    const schedule = getEffectiveSchedule();
+    const byDate = Object.fromEntries(schedule.map((x) => [x.date, x]));
+    const holidayItem = byDate[holidayDate];
+    if (!holidayItem || !holidayItem.isHoliday) {
+      return { ok: false, error: "This date is not marked as a holiday." };
+    }
+
+    const makeupDay = findReclaimMakeupDay(schedule, holidayDate);
+    if (!makeupDay) {
+      return removeHolidayOnly(holidayDate);
+    }
+
+    const items = schedule.filter(
+      (x) => !x.isHoliday && x.date > holidayDate && x.date <= makeupDay.date
+    );
+    if (!items.length) {
+      return removeHolidayOnly(holidayDate);
+    }
+
+    snapshotForUndo(user);
+    if (!user.customSchedules) user.customSchedules = {};
+    if (!user.removedDates) user.removedDates = {};
+
+    const oldDaysSnapshot = JSON.parse(JSON.stringify(user.days || {}));
+    const destSlots = [holidayDate, ...items.slice(0, -1).map((x) => x.date)];
+
+    items.forEach((lesson, idx) => {
+      const destDate = destSlots[idx];
+      delete user.removedDates[destDate];
+      user.customSchedules[destDate] = buildMovedLesson(lesson, destDate);
+      const prevRec = oldDaysSnapshot[lesson.date];
+      if (prevRec && (prevRec.done || Object.keys(prevRec.checklist || {}).length || Object.keys(prevRec.questions || {}).length || prevRec.notes)) {
+        user.days[destDate] = { ...prevRec, skipped: false };
+      } else if (user.days[destDate]) {
+        user.days[destDate].skipped = false;
+      }
+    });
+
+    // Free up the makeup Saturday/Sunday
+    delete user.customSchedules[makeupDay.date];
+    user.removedDates[makeupDay.date] = true;
+    if (user.days && user.days[makeupDay.date]) {
+      delete user.days[makeupDay.date];
+    }
+
+    saveStore(store);
+    return { ok: true, reclaimedDate: holidayDate, freedDate: makeupDay.date };
+  }
+
+  function getSundayPrepData(sundayDate) {
+    const dow = new Date(sundayDate + "T12:00:00Z").getUTCDay();
+    if (dow !== 0) return null;
+
+    const schedule = getEffectiveSchedule();
+    const tests = window.APP_DATA?.tests || [];
+    const mondayDate = addDaysIso(sundayDate, 1);
+    const weekStart = addDaysIso(sundayDate, -6);
+
+    const prevWeekItems = schedule.filter(
+      (x) => !x.isHoliday && x.date >= weekStart && x.date < sundayDate
+    );
+
+    // Find matching Monday assessment
+    let nextTest = tests.find((t) => t.test_date === mondayDate);
+    if (!nextTest && prevWeekItems.length) {
+      const targetWeek = prevWeekItems[prevWeekItems.length - 1].week;
+      nextTest = tests.find((t) => t.week === targetWeek);
+    }
+
+    // Special kickoff Sunday (2027-01-10) before Week 1 begins
+    if (!prevWeekItems.length && sundayDate <= "2027-01-10") {
+      return {
+        sundayDate,
+        mondayDate,
+        week: 1,
+        examTitle: "Week 1 Kickoff & Diagnostic Baseline (Mon, 11 Jan)",
+        topics: [
+          { title: "Java Setup & JDK/JRE/JVM", topic: "Install JDK, configure IDE/VS Code, compile & run HelloWorld.java" },
+          { title: "Java Primitives & Control Flow", topic: "int/long/double/char/boolean, casting, if-else, switch, loops" },
+          { title: "Methods & Basic OOP", topic: "Method overloading, pass-by-value, classes & constructors" },
+          { title: "Array & Complexity Warmup", topic: "1D arrays, linear traversal, Big-O intuition" }
+        ],
+        checklist: [
+          "Verify Java JDK compiles and runs cleanly from terminal / IDE",
+          "Set up LeetCode account and GitHub repository for daily commits",
+          "Review Java primitive types, loops, and method syntax",
+          "Solve 2 warmup Easy array problems without hints",
+          "Read Monday's Week 1 Day 1 schedule (starts 10:00 AM)"
+        ],
+        unsolvedQuestions: ["Running Sum of 1d Array", "Two Sum"],
+        mockTests: [
+          {
+            name: "Diagnostic Java Syntax & Warmup Check",
+            duration: "30 mins",
+            focus: "Write even/odd, prime check, and array max from a blank file",
+            url: "https://dev.java/learn/",
+            sections: ["Compile & run 3 basic Java programs", "Trace time complexity of a simple loop"]
+          },
+          {
+            name: "LeetCode Easy Warmup Set",
+            duration: "45 mins",
+            focus: "Running Sum of 1d Array, Concatenation of Array, Two Sum",
+            url: "https://leetcode.com/problemset/",
+            sections: ["Solve 2 Easy problems", "Write brute-force first, then optimize"]
+          }
+        ]
+      };
+    }
+
+    const weekNum = nextTest?.week || prevWeekItems[prevWeekItems.length - 1]?.week || 1;
+    const isDSA = prevWeekItems.some((x) => x.phase === "DSA") || weekNum <= 10;
+
+    // Collect unsolved LeetCode questions from this week
+    const unsolvedQuestions = [];
+    prevWeekItems.forEach((day) => {
+      const rec = getDayRecord(day.date);
+      (day.questions || []).forEach((q) => {
+        const name = typeof q === "string" ? q : q.name;
+        if (!rec.done && !rec.questions?.[name]) {
+          unsolvedQuestions.push(name);
+        }
+      });
+    });
+
+    const topics = prevWeekItems.map((x) => ({
+      date: x.date,
+      title: x.title,
+      topic: x.topic,
+      phase: x.phase
+    }));
+
+    const checklist = [
+      `Revise all ${topics.length || 5} topics from Week ${weekNum} notes & error log`,
+      isDSA
+        ? `Rewrite Week ${weekNum} core Java templates from a blank file (no notes)`
+        : `Rebuild Week ${weekNum} core feature/lab concept without copy-pasting`,
+      unsolvedQuestions.length
+        ? `Re-attempt ${Math.min(3, unsolvedQuestions.length)} unsolved/missed problems from this week`
+        : "Re-solve 2 previously solved medium problems under a timer",
+      `Complete 1 timed 70-mark mock test matching Monday's assessment format`,
+      "Write complexity (Time & Space) and edge cases for every mock solution",
+      "Light evening rest before Monday's 10:00 AM exam"
+    ];
+
+    const mockTests = [
+      {
+        name: nextTest?.title || `Week ${weekNum} Formal Mock Exam`,
+        duration: "75 mins · 70 marks",
+        focus: nextTest?.pass || "Minimum 50/70; explain complexity and trade-offs",
+        url: isDSA ? "https://leetcode.com/contest/" : "https://developer.mozilla.org/",
+        sections: nextTest?.sections || [
+          "Concept recall questions (20 marks)",
+          "Practical implementation without notes (30 marks)",
+          "Debugging, edge cases & complexity analysis (20 marks)"
+        ]
+      },
+      isDSA
+        ? {
+            name: `LeetCode Weekly / Biweekly Virtual Contest (Week ${weekNum} Drill)`,
+            duration: "60 mins",
+            focus: "Simulate exam pressure: 1 Easy + 1–2 Medium problems in Java without hints",
+            url: "https://leetcode.com/contest/",
+            sections: [
+              "Q1 Easy: Target < 15 mins with O(n) or O(log n)",
+              "Q2 Medium: State invariant, write brute force, then optimize"
+            ]
+          }
+        : {
+            name: `Week ${weekNum} Hands-On Build & Architecture Mock`,
+            duration: "60 mins",
+            focus: "Build a minimal working feature from scratch and explain trade-offs aloud",
+            url: "https://react.dev/learn",
+            sections: [
+              "10-min recall quiz on key APIs and edge cases",
+              "40-min clean implementation from empty files",
+              "10-min debugging & architecture explanation"
+            ]
+          },
+      {
+        name: "Blank-File Template & Complexity Speed Test",
+        duration: "30 mins",
+        focus: isDSA
+          ? "Reproduce this week's Java code templates from memory and state Time/Space Big-O"
+          : "Reproduce this week's core patterns/configs and verify edge cases",
+        url: isDSA
+          ? "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/"
+          : "https://roadmap.sh/",
+        sections: [
+          "Write code without autocomplete or notes",
+          "Dry-run with empty, single-element, and boundary inputs"
+        ]
+      }
+    ];
+
+    return {
+      sundayDate,
+      mondayDate,
+      week: weekNum,
+      examTitle: nextTest?.title || `Week ${weekNum} Monday Assessment`,
+      topics,
+      checklist,
+      unsolvedQuestions,
+      mockTests
+    };
+  }
+
+  function resetScheduleOverrides() {
+    const user = getActiveUser();
+    snapshotForUndo(user);
+    user.customSchedules = {};
+    user.removedDates = {};
+    saveStore(store);
+    return { ok: true };
+  }
+
+  window.APP_STORAGE = {
+    getActiveUser,
+    getAllUsers,
+    getEffectiveSchedule,
+    saveCustomSchedule,
+    deleteCustomSchedule,
+    shiftWeekFromDate,
+    moveDayToDate,
+    removeHolidayOnly,
+    reclaimHoliday,
+    findReclaimMakeupDay,
+    resetScheduleOverrides,
+    undoLastReschedule,
+    hasRescheduleBackup,
+    getSundayPrepData,
+    getDayRecord,
+    updateDayRecord,
+    getDayMetrics,
+    computeOverallStats,
+    createProfile,
+    switchProfile,
+    deleteProfile,
+    exportActiveProfile,
+    importProfileJson
+  };
+})();

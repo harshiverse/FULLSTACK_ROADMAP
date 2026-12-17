@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering Training Calendar · 2027</title>
+  <link rel="stylesheet" href="styles/tokens.css?v=20261217s">
+  <link rel="stylesheet" href="styles/layout.css?v=20261217s">
+  <link rel="stylesheet" href="styles/components.css?v=20261217s">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <div class="nav-brand">
+          <span class="brand-mark">ET</span>
+          <span>Engineering Training</span>
+        </div>
+        <span class="nav-sub">Full-Stack &amp; DSA Roadmap Dashboard</span>
+      </div>
+      <div class="nav-right">
+        <div class="live-clock-group" aria-label="Live date and time">
+          <div class="live-pill live-date-pill" id="liveDateText" title="Current date">--</div>
+          <div class="live-pill live-time-pill" title="Current time">
+            <span class="clock-dot"></span>
+            <span id="liveTimeText">--</span>
+          </div>
+        </div>
+        <button type="button" class="nav-btn" id="jumpTodayBtn">Today / Start</button>
+        <button type="button" class="profile-trigger" id="openProfileBtn" aria-label="Open user profile panel">
+          <span class="avatar-circle" id="navAvatar">L</span>
+          <span class="profile-trigger-meta">
+            <span class="profile-trigger-name" id="navUserName">Learner</span>
+            <span class="profile-trigger-pct" id="navUserPct">0% cleared</span>
+          </span>
+          <span class="small">▾</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="hero">
+    <div class="header-inner">
+      <div>
+        <h1 id="heroTitle">2027 Engineering Training Calendar</h1>
+        <p id="heroSubtitle">DSA → Frontend → Backend → Databases → Cloud → DevOps → Interview readiness</p>
+      </div>
+      <div class="pill" id="heroBadge">JAVA DSA · 5 STUDY DAYS/WEEK · 6–7 HOURS/DAY</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Top KPI Cards -->
+    <div class="stats">
+      <div class="stat">
+        <span>Training window</span>
+        <b id="window">11 Jan – 16 Jul</b>
+        <small class="small">2027 · weekdays</small>
+      </div>
+      <div class="stat">
+        <span>Active study days</span>
+        <b id="totalDays">133</b>
+        <small class="small" id="daysBreakdown">0 done · 2 skipped</small>
+      </div>
+      <div class="stat">
+        <span>LeetCode practice</span>
+        <b id="questionsKpi">0 / 250</b>
+        <small class="small" id="questionsSub">10 DSA weeks · LeetCode set</small>
+      </div>
+      <div class="stat">
+        <span>Overall completion</span>
+        <b id="overallPct">0%</b>
+        <div class="progress"><i id="overallBar"></i></div>
+      </div>
+    </div>
+
+    <!-- View Tabs -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-view="calendar">Calendar</button>
+      <button type="button" class="tab" data-view="curriculum">Full curriculum</button>
+      <button type="button" class="tab" data-view="tests">Tests &amp; revision</button>
+      <button type="button" class="tab" data-view="tracker">Progress tracker</button>
+      <button type="button" class="tab" data-view="resources">Resources &amp; templates</button>
+    </div>
+
+    <!-- Calendar Tab -->
+    <section id="calendar" class="view active">
+      <div class="calendar-layout">
+        <div class="panel calendar-panel">
+          <div class="month-head">
+            <h2 id="monthTitle">January 2027</h2>
+            <div class="month-nav">
+              <button type="button" id="prevMonth" aria-label="Previous month">←</button>
+              <button type="button" id="nextMonth" aria-label="Next month">→</button>
+            </div>
+          </div>
+          <div class="month-grid" id="monthGrid"></div>
+          <div class="legend">
+            <span><i class="dot"></i>DSA</span>
+            <span><i class="dot" style="background:var(--teal)"></i>Full stack</span>
+            <span><i class="dot" style="background:var(--green)"></i>Completed</span>
+            <span><i class="dot" style="background:var(--amber)"></i>Partial %</span>
+            <span><i class="dot" style="background:var(--red)"></i>Holiday / Skipped</span>
+            <span>Rest days are unscheduled</span>
+          </div>
+        </div>
+
+        <div class="checklist-slot">
+          <div class="panel checklist-panel" id="dayChecklistPanel">
+            <p class="small">Select a study date to view today's checklist.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Lower Panel: Resources (YouTube, PDFs, Blogs), LeetCode Practice & Voice Notes -->
+      <div class="panel workspace-panel" id="dayWorkspacePanel">
+        <p class="small">Select a study date to open resources, LeetCode practice, and voice notes.</p>
+      </div>
+    </section>
+
+    <!-- Curriculum Tab -->
+    <section id="curriculum" class="view">
+      <div class="panel">
+        <h2>Complete dated curriculum</h2>
+        <p class="small">Every scheduled weekday has its own checklist, resource links, practice problems, and daily log. Click any week below to jump straight to it on the calendar.</p>
+        <div class="phase-grid" id="phaseGrid"></div>
+      </div>
+    </section>
+
+    <!-- Tests Tab -->
+    <section id="tests" class="view">
+      <div class="panel">
+        <h2>Monday tests, Friday checks and revision protocol</h2>
+        <div class="callout">
+          <b>Weekly progression rule:</b> Monday is the weekly assessment day. Do not advance to the next week purely because the date arrived — if core fundamentals or complexity explanations are not independent, run a catch-up session first before introducing the next layer.
+        </div>
+        <div id="testList"></div>
+        <h3>Spaced revision cycle</h3>
+        <table>
+          <tr><th>When</th><th>What to do</th></tr>
+          <tr><td>Same day</td><td>Revise notes and rewrite the day's main code template from scratch.</td></tr>
+          <tr><td>Next day</td><td>Spend 15–20 minutes recalling the previous day's concepts without notes.</td></tr>
+          <tr><td>After 3 days</td><td>Attempt 2 previously solved questions without looking at the solutions.</td></tr>
+          <tr><td>After 7 days</td><td>Take a short mixed-topic quiz.</td></tr>
+          <tr><td>After 14 days</td><td>Solve a new problem using the same pattern.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Progress Tracker Tab -->
+    <section id="tracker" class="view">
+      <div class="panel">
+        <h2>Training progress tracker &amp; daily logs</h2>
+        <p class="small">Tracks completed days, partial progress, skipped holidays/events, and daily notes for the active user profile.</p>
+        <div id="trackerSummary" class="callout"></div>
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" data-tracker-filter="all">All</button>
+          <button type="button" class="filter-pill" data-tracker-filter="done">Completed</button>
+          <button type="button" class="filter-pill" data-tracker-filter="partial">In Progress</button>
+          <button type="button" class="filter-pill" data-tracker-filter="skipped">Holidays / Skipped</button>
+          <button type="button" class="filter-pill" data-tracker-filter="planned">Pending</button>
+        </div>
+        <input id="searchDays" type="search" placeholder="Search dates, topics, notes, or skip reasons…">
+        <div id="trackerList"></div>
+      </div>
+    </section>
+
+    <!-- Resources & Templates Tab -->
+    <section id="resources" class="view">
+      <div class="layout">
+        <div class="panel">
+          <h2>Core learning resources</h2>
+          <div class="resource-list" id="globalResourceList"></div>
+        </div>
+        <div class="panel">
+          <h2>Java DSA starter templates</h2>
+          <div id="javaTemplatesList"></div>
+          <p class="small">Templates are starting points, not universal solutions. State invariants, prove correctness and analyse complexity for each problem.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Engineering Training Dashboard · Multi-profile local storage with JSON backup · Ready for static deployment on Vercel or Netlify.
+    </footer>
+  </main>
+
+  <!-- Profile Side Panel (Slide-Over Drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="profile-drawer" id="profileDrawer" aria-label="User profile and progress">
+    <div class="drawer-header">
+      <h2>User Profile &amp; Progress</h2>
+      <button type="button" class="action sm" id="closeProfileBtn" aria-label="Close profile panel">✕</button>
+    </div>
+    <div class="drawer-body" id="profileDrawerBody"></div>
+  </aside>
+
+  <!-- Create Profile / Sign Up Modal -->
+  <div class="modal-backdrop" id="profileModalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newProfileModalTitle">
+      <h3 id="newProfileModalTitle">Create User Profile</h3>
+      <p class="small">Each profile tracks its own study completion, holidays/skipped days, LeetCode progress, and voice notes.</p>
+      <form id="createProfileForm">
+        <div class="form-field">
+          <label for="newProfileName">Full Name</label>
+          <input type="text" id="newProfileName" required placeholder="e.g. Harsh Sharma">
+        </div>
+        <div class="form-field">
+          <label for="newProfileRole">Role / Focus Track</label>
+          <input type="text" id="newProfileRole" placeholder="e.g. Full-Stack Engineering Trainee" value="Full-Stack Engineering Trainee">
+        </div>
+        <div class="form-field">
+          <label for="newProfilePin">Optional 4-digit PIN (leave blank for 1-click switch)</label>
+          <input type="password" id="newProfilePin" maxlength="8" placeholder="Optional PIN">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="action" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="action primary">Create &amp; Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Modules -->
+  <script defer src="data/config.js?v=20261217s"></script>
+  <script defer src="data/holidays.js?v=20261217s"></script>
+  <script defer src="data/curriculum.js?v=20261217s"></script>
+  <script defer src="data/tests.js?v=20261217s"></script>
+  <script defer src="data/resources.js?v=20261217s"></script>
+
+  <!-- App Modules -->
+  <script defer src="js/storage.js?v=20261217s"></script>
+  <script defer src="js/speech.js?v=20261217s"></script>
+  <script defer src="js/calendar.js?v=20261217s"></script>
+  <script defer src="js/detailPanel.js?v=20261217s"></script>
+  <script defer src="js/workspacePanel.js?v=20261217s"></script>
+  <script defer src="js/profilePanel.js?v=20261217s"></script>
+  <script defer src="js/views.js?v=20261217s"></script>
+  <script defer src="js/app.js?v=20261217s"></script>
+</body>
+</html>
