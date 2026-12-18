@@ -42,22 +42,6 @@
       existingItem?.pdfs?.[0]?.url ||
       "";
 
-    const isFS = item.phase === "Full Stack";
-    const subData = rec.submission || null;
-    const isSubmitted = Boolean(
-      subData && (subData.repoUrl || subData.liveUrl || (subData.files && subData.files.length) || subData.submittedAt)
-    );
-    const fsSubmissionCta = isFS
-      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
-           <span class="status-badge ${isSubmitted ? "done" : "partial"}">
-             ${isSubmitted ? "✓ Assignment Submitted" : "Assignment Upload Pending"}
-           </span>
-           <button type="button" class="action sm primary" id="scrollToUploadBtn">
-             ${isSubmitted ? "View / Update Upload ↓" : "Upload Assignment ↓"}
-           </button>
-         </div>`
-      : "";
-
     el.innerHTML = `
       <div class="detail-header">
         <div class="detail-date-row">
@@ -235,21 +219,6 @@
 
   function renderSundayPrepPanel({ date, prep, onChange }) {
     const el = document.getElementById("dayChecklistPanel");
-    const isFS = item.phase === "Full Stack";
-    const subData = rec.submission || null;
-    const isSubmitted = Boolean(
-      subData && (subData.repoUrl || subData.liveUrl || (subData.files && subData.files.length) || subData.submittedAt)
-    );
-    const fsSubmissionCta = isFS
-      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
-           <span class="status-badge ${isSubmitted ? "done" : "partial"}">
-             ${isSubmitted ? "✓ Assignment Submitted" : "Assignment Upload Pending"}
-           </span>
-           <button type="button" class="action sm primary" id="scrollToUploadBtn">
-             ${isSubmitted ? "View / Update Upload ↓" : "Upload Assignment ↓"}
-           </button>
-         </div>`
-      : "";
 
     el.innerHTML = `
       <div class="detail-header">
@@ -373,22 +342,6 @@
             </button>
           </div>`
         : "";
-
-      const isFS = item.phase === "Full Stack";
-    const subData = rec.submission || null;
-    const isSubmitted = Boolean(
-      subData && (subData.repoUrl || subData.liveUrl || (subData.files && subData.files.length) || subData.submittedAt)
-    );
-    const fsSubmissionCta = isFS
-      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
-           <span class="status-badge ${isSubmitted ? "done" : "partial"}">
-             ${isSubmitted ? "✓ Assignment Submitted" : "Assignment Upload Pending"}
-           </span>
-           <button type="button" class="action sm primary" id="scrollToUploadBtn">
-             ${isSubmitted ? "View / Update Upload ↓" : "Upload Assignment ↓"}
-           </button>
-         </div>`
-      : "";
 
     el.innerHTML = `
         <div class="detail-header">

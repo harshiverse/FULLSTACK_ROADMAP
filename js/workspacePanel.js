@@ -425,8 +425,9 @@
               Hours studied:
               <input type="number" id="hoursStudiedInput" min="0" max="16" step="0.5" placeholder="2.0" value="${escape(metrics.hours)}">
             </label>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="small" id="notesSavedStatus">${savedTime}</span>
+              <button type="button" id="saveNotesBtn" class="action sm primary">Save Note</button>
               <button type="button" id="clearNotesBtn" class="action sm">Clear</button>
             </div>
           </div>
@@ -457,11 +458,22 @@
       const speakLabel = document.getElementById("speakBtnLabel");
       const voiceLang = document.getElementById("voiceLang");
       const voiceStatus = document.getElementById("voiceStatusLine");
+      const saveBtn = document.getElementById("saveNotesBtn");
       const clearBtn = document.getElementById("clearNotesBtn");
 
       function persistSimpleNotes(text) {
-        window.APP_STORAGE.updateDayRecord(date, { notes: text });
+        window.APP_STORAGE.updateDayRecord(date, { notes: text, hours: hoursInput.value });
         savedStatus.textContent = `Saved ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          persistSimpleNotes(notesInput.value);
+          saveBtn.textContent = "Saved ✓";
+          setTimeout(() => {
+            if (document.body.contains(saveBtn)) saveBtn.textContent = "Save Note";
+          }, 1500);
+        });
       }
 
       notesInput.addEventListener("input", (e) => persistSimpleNotes(e.target.value));
@@ -737,8 +749,9 @@
               Hours studied:
               <input type="number" id="hoursStudiedInput" min="0" max="16" step="0.5" placeholder="6.5" value="${escape(metrics.hours)}">
             </label>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="small" id="notesSavedStatus">${savedNoteTime}</span>
+              <button type="button" id="saveNotesBtn" class="action sm primary">Save Note</button>
               <button type="button" id="clearNotesBtn" class="action sm">Clear</button>
             </div>
           </div>
@@ -789,11 +802,22 @@
     const speakLabel = document.getElementById("speakBtnLabel");
     const voiceLang = document.getElementById("voiceLang");
     const voiceStatus = document.getElementById("voiceStatusLine");
+    const saveBtn = document.getElementById("saveNotesBtn");
     const clearBtn = document.getElementById("clearNotesBtn");
 
     function persistNotes(text) {
-      window.APP_STORAGE.updateDayRecord(date, { notes: text });
+      window.APP_STORAGE.updateDayRecord(date, { notes: text, hours: hoursInput.value });
       savedStatus.textContent = `Saved ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener("click", () => {
+        persistNotes(notesInput.value);
+        saveBtn.textContent = "Saved ✓";
+        setTimeout(() => {
+          if (document.body.contains(saveBtn)) saveBtn.textContent = "Save Note";
+        }, 1500);
+      });
     }
 
     notesInput.addEventListener("input", (e) => {

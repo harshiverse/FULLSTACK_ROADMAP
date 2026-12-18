@@ -1,5 +1,6 @@
 (function () {
   let trackerFilter = "all";
+  let trackerDrawFn = null;
   let certFilter = "all";
   let certPillsBound = false;
   let resetBtnBound = false;
@@ -149,9 +150,11 @@
       });
     }
 
+    trackerDrawFn = draw;
+
     if (searchEl && !searchEl.dataset.bound) {
       searchEl.dataset.bound = "1";
-      searchEl.addEventListener("input", draw);
+      searchEl.addEventListener("input", () => trackerDrawFn?.());
     }
 
     document.querySelectorAll("[data-tracker-filter]").forEach((pill) => {
@@ -163,7 +166,7 @@
           document.querySelectorAll("[data-tracker-filter]").forEach((p) => {
             p.classList.toggle("active", p.dataset.trackerFilter === trackerFilter);
           });
-          draw();
+          trackerDrawFn?.();
         });
       }
     });

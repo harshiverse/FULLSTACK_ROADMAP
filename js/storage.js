@@ -350,7 +350,7 @@
       role: (role || "Full-Stack Engineering Trainee").trim(),
       pin: (pin || "").trim(),
       createdAt: new Date().toISOString(),
-      days: makeInitialDays()
+      days: {}
     };
     store.activeUserId = id;
     saveStore(store);
@@ -395,6 +395,15 @@
       user.days = profile.days;
       if (profile.customSchedules && typeof profile.customSchedules === "object") {
         user.customSchedules = profile.customSchedules;
+      }
+      if (profile.removedDates && typeof profile.removedDates === "object") {
+        user.removedDates = profile.removedDates;
+      }
+      if (profile.certifications && typeof profile.certifications === "object") {
+        user.certifications = profile.certifications;
+      }
+      if (profile.ranking && typeof profile.ranking === "object") {
+        user.ranking = profile.ranking;
       }
       if (profile.role) user.role = profile.role;
       saveStore(store);
@@ -954,7 +963,13 @@
       const rec = user.days?.[item.date];
       if (!rec || rec.skipped) return;
       const sub = rec.submission;
-      const hasSub = Boolean(sub && ((sub.githubUrl || "").trim() || (sub.liveUrl || "").trim() || (sub.files || []).length));
+      const hasSub = Boolean(
+        sub &&
+          ((sub.repoUrl || sub.githubUrl || "").trim() ||
+            (sub.liveUrl || "").trim() ||
+            (sub.files || []).length ||
+            sub.submittedAt)
+      );
       if (hasSub) submittedBuilds += 1;
     });
     const substantialCount = Math.max(
