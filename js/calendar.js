@@ -22,7 +22,8 @@
 
     const firstDay = new Date(y, m, 1).getDay();
     const lastDate = new Date(y, m + 1, 0).getDate();
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const nowLocal = new Date();
+    const todayIso = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
 
     for (let i = 0; i < firstDay; i++) {
       const blank = document.createElement("div");

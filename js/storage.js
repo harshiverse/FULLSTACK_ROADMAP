@@ -1,6 +1,97 @@
 (function () {
   const STORE_KEY = "engTrainingProfiles_v1";
   const LEGACY_KEY = "engTrainingState";
+  const IDB_NAME = "engTrainingFiles_v1";
+  const IDB_STORE = "files";
+
+  function localIsoDate(d = new Date()) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function generatePinSalt() {
+    return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  }
+
+  function hashPin(pin, salt) {
+    const input = `${String(salt || "")}::${String(pin || "")}`;
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let round = 0; round < 64; round++) {
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i) ^ (round * 13);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i + round);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+    }
+    return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+  }
+
+  function openFilesDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
+    });
+  }
+
+  async function idbSaveFile(fileId, dataUrl) {
+    try {
+      const db = await openFilesDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(dataUrl, fileId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function idbGetFile(fileId) {
+    try {
+      const db = await openFilesDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(fileId);
+        req.onsuccess = () => resolve(req.result || "");
+        req.onerror = () => resolve("");
+      });
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function idbDeleteFile(fileId) {
+    try {
+      const db = await openFilesDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(fileId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch (_) {
+      // Ignore IndexedDB cleanup errors
+    }
+  }
 
   function makeInitialDays() {
     const days = {};
@@ -103,6 +194,12 @@
                 }
               }
             });
+            // Migrate legacy plain-text PIN to salted hash
+            if (u.pin) {
+              u.pinSalt = generatePinSalt();
+              u.pinHash = hashPin(u.pin, u.pinSalt);
+              delete u.pin;
+            }
           });
           saveStore(parsed);
           return parsed;
@@ -116,14 +213,57 @@
     return fresh;
   }
 
-  function saveStore(store) {
+  function showStorageErrorBanner(msg) {
+    if (typeof document === "undefined") return;
+    let banner = document.getElementById("storageErrorBanner");
+    if (!banner) {
+      const main = document.querySelector("main") || document.body;
+      if (!main) return;
+      banner = document.createElement("div");
+      banner.id = "storageErrorBanner";
+      banner.className = "warning-banner";
+      banner.style.cssText =
+        "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;border-color:#fca5a5;background:#fef2f2;color:#991b1b;";
+      main.prepend(banner);
+    }
+    banner.innerHTML = `
+      <span><strong>Save Warning:</strong> ${msg}</span>
+      <button type="button" class="action sm primary" id="emergencyExportBtn">Export JSON Backup Now</button>
+    `;
+    const btn = document.getElementById("emergencyExportBtn");
+    if (btn) {
+      btn.onclick = () => {
+        const active = getActiveUser();
+        const data = exportActiveProfile();
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `training-backup-${(active?.name || "profile").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+    }
+  }
+
+  function clearStorageErrorBanner() {
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("storageErrorBanner");
+    if (el && typeof el.remove === "function") el.remove();
+  }
+
+  function saveStore(targetStore) {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(store));
-      return true;
+      localStorage.setItem(STORE_KEY, JSON.stringify(targetStore));
     } catch (err) {
       console.warn("Storage save warning:", err);
+      showStorageErrorBanner(
+        "Browser localStorage is full or blocked, so your latest change could not be saved. Export a JSON backup now to avoid losing progress."
+      );
       return false;
     }
+    clearStorageErrorBanner();
+    return true;
   }
 
   let store = loadStore();
@@ -293,10 +433,17 @@
     let streak = 0;
     let maxStreak = 0;
 
+    const uniqueQuestionMap = new Map();
+
     schedule.forEach((item) => {
       const m = getDayMetrics(item.date, item);
-      totalQuestions += m.totalQuestions;
-      solvedQuestions += m.solvedQuestions;
+      (item.questions || []).forEach((q) => {
+        const qName = typeof q === "string" ? q : q.name;
+        const norm = String(qName || "").replace(/^\d+\.\s*/, "").trim().toLowerCase();
+        if (!norm) return;
+        const isSolved = Boolean(m.record?.done || m.record?.questions?.[qName]);
+        uniqueQuestionMap.set(norm, Boolean(uniqueQuestionMap.get(norm)) || isSolved);
+      });
 
       if (m.isSkipped) {
         skippedDays += 1;
@@ -319,6 +466,9 @@
         }
       }
     });
+
+    totalQuestions = uniqueQuestionMap.size;
+    solvedQuestions = [...uniqueQuestionMap.values()].filter(Boolean).length;
 
     const activeDays = Math.max(0, schedule.length - skippedDays);
     const overallPct = activeDays > 0 ? Math.round(activePctSum / activeDays) : 0;
@@ -343,15 +493,20 @@
   function createProfile({ name, role, pin }) {
     const cleanName = (name || "").trim();
     if (!cleanName) return { ok: false, error: "Please enter a display name." };
+    const cleanPin = (pin || "").trim();
     const id = "user_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
-    store.users[id] = {
+    const nextUser = {
       id,
       name: cleanName,
       role: (role || "Full-Stack Engineering Trainee").trim(),
-      pin: (pin || "").trim(),
       createdAt: new Date().toISOString(),
       days: {}
     };
+    if (cleanPin) {
+      nextUser.pinSalt = generatePinSalt();
+      nextUser.pinHash = hashPin(cleanPin, nextUser.pinSalt);
+    }
+    store.users[id] = nextUser;
     store.activeUserId = id;
     saveStore(store);
     return { ok: true, user: store.users[id] };
@@ -360,7 +515,11 @@
   function switchProfile(userId, pinAttempt = "") {
     const target = store.users[userId];
     if (!target) return { ok: false, error: "Profile not found." };
-    if (target.pin && target.pin !== pinAttempt) {
+    if (target.pinHash) {
+      if (hashPin(pinAttempt, target.pinSalt) !== target.pinHash) {
+        return { ok: false, requiresPin: true, error: "Incorrect PIN for this profile." };
+      }
+    } else if (target.pin && target.pin !== pinAttempt) {
       return { ok: false, requiresPin: true, error: "Incorrect PIN for this profile." };
     }
     store.activeUserId = userId;
@@ -380,7 +539,10 @@
   }
 
   function exportActiveProfile() {
-    const user = getActiveUser();
+    const user = JSON.parse(JSON.stringify(getActiveUser() || {}));
+    delete user.pin;
+    delete user.pinHash;
+    delete user.pinSalt;
     return JSON.stringify({ exportedAt: new Date().toISOString(), profile: user }, null, 2);
   }
 
@@ -1041,6 +1203,10 @@
 
   window.APP_STORAGE = {
     getActiveUser,
+    localIsoDate,
+    idbSaveFile,
+    idbGetFile,
+    idbDeleteFile,
     getAllUsers,
     getEffectiveSchedule,
     saveCustomSchedule,

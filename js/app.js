@@ -10,7 +10,7 @@
     };
   }
 
-  let selectedDate = (data.schedule && data.schedule[0]?.date) || new Date().toISOString().slice(0, 10);
+  let selectedDate = (data.schedule && data.schedule[0]?.date) || window.APP_STORAGE.localIsoDate();
   let monthCursor = new Date(selectedDate + "T12:00:00");
 
   function fmtShort(iso) {
@@ -124,7 +124,7 @@
 
     document.getElementById("jumpTodayBtn").addEventListener("click", () => {
       const { byDate, schedule } = getScheduleMap();
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = window.APP_STORAGE.localIsoDate();
       jumpToDate(byDate[todayIso] ? todayIso : schedule[0]?.date || todayIso);
     });
 

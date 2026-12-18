@@ -33,7 +33,7 @@
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
               <div class="avatar-circle">${initials(u.name)}</div>
               <div style="min-width:0;">
-                <div style="font-weight:750;font-size:13px;">${escape(u.name)} ${u.pin ? "🔒" : ""}</div>
+                <div style="font-weight:750;font-size:13px;">${escape(u.name)} ${u.pinHash || u.pin ? "🔒" : ""}</div>
                 <div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escape(u.role)}</div>
               </div>
             </div>

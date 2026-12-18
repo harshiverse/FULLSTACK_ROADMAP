@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +9,7 @@
   <link rel="stylesheet" href="styles/layout.css?v=20261217z2">
   <link rel="stylesheet" href="styles/components.css?v=20261217z2">
 </head>
+
 <body>
   <!-- Top Navigation Bar -->
   <nav class="navbar" aria-label="Primary navigation">
@@ -47,7 +49,7 @@
         <h1 id="heroTitle">2027 Engineering Training Calendar</h1>
         <p id="heroSubtitle">DSA → Frontend → Backend → Databases → Cloud → DevOps → Interview readiness</p>
       </div>
-      <div class="pill" id="heroBadge">JAVA DSA · 5 STUDY DAYS/WEEK · 6–7 HOURS/DAY</div>
+      <div class="pill" id="heroBadge">27-WEEK ROADMAP · 5 STUDY DAYS/WEEK · 6–6.5 HRS/DAY</div>
     </div>
   </header>
 
@@ -125,7 +127,8 @@
     <section id="curriculum" class="view">
       <div class="panel">
         <h2>Complete dated curriculum</h2>
-        <p class="small">Every scheduled weekday has its own checklist, resource links, practice problems, and daily log. Click any week below to jump straight to it on the calendar.</p>
+        <p class="small">Every scheduled weekday has its own checklist, resource links, practice problems, and daily
+          log. Click any week below to jump straight to it on the calendar.</p>
         <div class="phase-grid" id="phaseGrid"></div>
       </div>
     </section>
@@ -135,17 +138,37 @@
       <div class="panel">
         <h2>Monday tests, Friday checks and revision protocol</h2>
         <div class="callout">
-          <b>Weekly progression rule:</b> Monday is the weekly assessment day. Do not advance to the next week purely because the date arrived — if core fundamentals or complexity explanations are not independent, run a catch-up session first before introducing the next layer.
+          <b>Weekly progression rule:</b> Monday is the weekly assessment day. Do not advance to the next week purely
+          because the date arrived — if core fundamentals or complexity explanations are not independent, run a catch-up
+          session first before introducing the next layer.
         </div>
         <div id="testList"></div>
         <h3>Spaced revision cycle</h3>
         <table>
-          <tr><th>When</th><th>What to do</th></tr>
-          <tr><td>Same day</td><td>Revise notes and rewrite the day's main code template from scratch.</td></tr>
-          <tr><td>Next day</td><td>Spend 15–20 minutes recalling the previous day's concepts without notes.</td></tr>
-          <tr><td>After 3 days</td><td>Attempt 2 previously solved questions without looking at the solutions.</td></tr>
-          <tr><td>After 7 days</td><td>Take a short mixed-topic quiz.</td></tr>
-          <tr><td>After 14 days</td><td>Solve a new problem using the same pattern.</td></tr>
+          <tr>
+            <th>When</th>
+            <th>What to do</th>
+          </tr>
+          <tr>
+            <td>Same day</td>
+            <td>Revise notes and rewrite the day's main code template from scratch.</td>
+          </tr>
+          <tr>
+            <td>Next day</td>
+            <td>Spend 15–20 minutes recalling the previous day's concepts without notes.</td>
+          </tr>
+          <tr>
+            <td>After 3 days</td>
+            <td>Attempt 2 previously solved questions without looking at the solutions.</td>
+          </tr>
+          <tr>
+            <td>After 7 days</td>
+            <td>Take a short mixed-topic quiz.</td>
+          </tr>
+          <tr>
+            <td>After 14 days</td>
+            <td>Solve a new problem using the same pattern.</td>
+          </tr>
         </table>
       </div>
     </section>
@@ -154,7 +177,8 @@
     <section id="tracker" class="view">
       <div class="panel">
         <h2>Training progress tracker &amp; daily logs</h2>
-        <p class="small">Tracks completed days, partial progress, skipped holidays/events, and daily notes for the active user profile.</p>
+        <p class="small">Tracks completed days, partial progress, skipped holidays/events, and daily notes for the
+          active user profile.</p>
         <div id="trackerSummary" class="callout"></div>
         <div class="filter-pills">
           <button type="button" class="filter-pill active" data-tracker-filter="all">All</button>
@@ -179,7 +203,9 @@
         <div class="cert-header">
           <div>
             <h2 style="margin-bottom:4px;">Certification Tracker &amp; Free Verified Credentials</h2>
-            <p class="small" style="margin:0;">Free-only rule: only credentials or assessed badges obtainable without paying qualify. Add your verification URL, score, and earned date to count toward the 1,000-point ranking.</p>
+            <p class="small" style="margin:0;">Free-only rule: only credentials or assessed badges obtainable without
+              paying qualify. Add your verification URL, score, and earned date to count toward the 1,000-point ranking.
+            </p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="status-badge" id="certPointsBadge">0 pts (max 200)</span>
@@ -191,9 +217,11 @@
         <div class="filter-pills" id="certFilterPills">
           <button type="button" class="filter-pill active" data-cert-filter="all">All Free Credentials</button>
           <button type="button" class="filter-pill" data-cert-filter="priority13">Core 13 Priority</button>
-          <button type="button" class="filter-pill" data-cert-filter="Programming &amp; DSA">Programming &amp; DSA</button>
+          <button type="button" class="filter-pill" data-cert-filter="Programming &amp; DSA">Programming &amp;
+            DSA</button>
           <button type="button" class="filter-pill" data-cert-filter="Web &amp; Frontend">Web &amp; Frontend</button>
-          <button type="button" class="filter-pill" data-cert-filter="JavaScript &amp; React">JavaScript &amp; React</button>
+          <button type="button" class="filter-pill" data-cert-filter="JavaScript &amp; React">JavaScript &amp;
+            React</button>
           <button type="button" class="filter-pill" data-cert-filter="Backend &amp; APIs">Backend &amp; APIs</button>
           <button type="button" class="filter-pill" data-cert-filter="Databases">Databases</button>
           <button type="button" class="filter-pill" data-cert-filter="Cloud &amp; DevOps">Cloud &amp; DevOps</button>
@@ -212,13 +240,15 @@
         <div class="panel">
           <h2>Starter templates (DSA &amp; Full Stack)</h2>
           <div id="javaTemplatesList"></div>
-          <p class="small">Templates are starting points, not universal solutions. State invariants, prove correctness and analyse complexity for each problem.</p>
+          <p class="small">Templates are starting points, not universal solutions. State invariants, prove correctness
+            and analyse complexity for each problem.</p>
         </div>
       </div>
     </section>
 
     <footer>
-      Engineering Training Dashboard · Multi-profile local storage with JSON backup · Ready for static deployment on Vercel or Netlify.
+      Engineering Training Dashboard · Multi-profile local storage with JSON backup · Ready for static deployment on
+      Vercel or Netlify.
     </footer>
   </main>
 
@@ -236,7 +266,8 @@
   <div class="modal-backdrop" id="profileModalBackdrop">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newProfileModalTitle">
       <h3 id="newProfileModalTitle">Create User Profile</h3>
-      <p class="small">Each profile tracks its own study completion, holidays/skipped days, LeetCode progress, and voice notes.</p>
+      <p class="small">Each profile tracks its own study completion, holidays/skipped days, LeetCode progress, and voice
+        notes.</p>
       <form id="createProfileForm">
         <div class="form-field">
           <label for="newProfileName">Full Name</label>
@@ -244,7 +275,8 @@
         </div>
         <div class="form-field">
           <label for="newProfileRole">Role / Focus Track</label>
-          <input type="text" id="newProfileRole" placeholder="e.g. Full-Stack Engineering Trainee" value="Full-Stack Engineering Trainee">
+          <input type="text" id="newProfileRole" placeholder="e.g. Full-Stack Engineering Trainee"
+            value="Full-Stack Engineering Trainee">
         </div>
         <div class="form-field">
           <label for="newProfilePin">Optional 4-digit PIN (leave blank for 1-click switch)</label>
@@ -266,13 +298,14 @@
   <script defer src="data/resources.js?v=20261217z"></script>
 
   <!-- App Modules -->
-  <script defer src="js/storage.js?v=20261217z6"></script>
-  <script defer src="js/speech.js?v=20261217z6"></script>
-  <script defer src="js/calendar.js?v=20261217z6"></script>
-  <script defer src="js/detailPanel.js?v=20261217z6"></script>
-  <script defer src="js/workspacePanel.js?v=20261217z6"></script>
-  <script defer src="js/profilePanel.js?v=20261217z6"></script>
-  <script defer src="js/views.js?v=20261217z6"></script>
-  <script defer src="js/app.js?v=20261217z6"></script>
+  <script defer src="js/storage.js?v=20261217z7"></script>
+  <script defer src="js/speech.js?v=20261217z7"></script>
+  <script defer src="js/calendar.js?v=20261217z7"></script>
+  <script defer src="js/detailPanel.js?v=20261217z7"></script>
+  <script defer src="js/workspacePanel.js?v=20261217z7"></script>
+  <script defer src="js/profilePanel.js?v=20261217z7"></script>
+  <script defer src="js/views.js?v=20261217z7"></script>
+  <script defer src="js/app.js?v=20261217z7"></script>
 </body>
+
 </html>

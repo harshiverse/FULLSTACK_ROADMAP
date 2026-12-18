@@ -339,8 +339,9 @@ window.APP_DATA.schedule = [
         "url": "https://leetcode.com/problems/contains-duplicate/"
       },
       {
-        "name": "Single Number",
-        "url": "https://leetcode.com/problems/single-number/"
+        "name": "448. Find All Numbers Disappeared in an Array",
+        "url": "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/",
+        "diff": "Easy"
       },
       {
         "name": "Majority Element",
@@ -612,16 +613,18 @@ window.APP_DATA.schedule = [
         "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
       },
       {
-        "name": "Maximum Product Subarray",
-        "url": "https://leetcode.com/problems/maximum-product-subarray/"
+        "name": "1749. Maximum Absolute Sum of Any Subarray",
+        "url": "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/",
+        "diff": "Medium"
       },
       {
         "name": "Maximum Sum Circular Subarray",
         "url": "https://leetcode.com/problems/maximum-sum-circular-subarray/"
       },
       {
-        "name": "Minimum Size Subarray Sum",
-        "url": "https://leetcode.com/problems/minimum-size-subarray-sum/"
+        "name": "1186. Maximum Subarray Sum with One Deletion",
+        "url": "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/",
+        "diff": "Medium"
       }
     ],
     "test": "Friday/End-of-Week 1 formative mini-assessment + formal 70-mark Week 1 assessment on Tuesday, 19 January (shifted due to Lohri & Makar Sankranti).",
@@ -865,7 +868,7 @@ window.APP_DATA.schedule = [
     ],
     "questions": [
       {
-        "name": "Two Sum",
+        "name": "1. Two Sum",
         "difficulty": "Easy",
         "url": "https://leetcode.com/problems/two-sum/"
       },
@@ -875,9 +878,9 @@ window.APP_DATA.schedule = [
         "url": "https://leetcode.com/problems/valid-anagram/"
       },
       {
-        "name": "Contains Duplicate",
-        "difficulty": "Easy",
-        "url": "https://leetcode.com/problems/contains-duplicate/"
+        "name": "205. Isomorphic Strings",
+        "url": "https://leetcode.com/problems/isomorphic-strings/",
+        "diff": "Easy"
       },
       {
         "name": "Intersection of Two Arrays",
@@ -1008,9 +1011,9 @@ window.APP_DATA.schedule = [
         "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
       },
       {
-        "name": "Move Zeroes",
-        "difficulty": "Easy",
-        "url": "https://leetcode.com/problems/move-zeroes/"
+        "name": "680. Valid Palindrome II",
+        "url": "https://leetcode.com/problems/valid-palindrome-ii/",
+        "diff": "Easy"
       },
       {
         "name": "Container With Most Water",
@@ -1254,7 +1257,7 @@ window.APP_DATA.schedule = [
     ],
     "questions": [
       {
-        "name": "Longest Substring Without Repeating Characters",
+        "name": "3. Longest Substring Without Repeating Characters",
         "difficulty": "Medium",
         "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
       },
@@ -6232,7 +6235,7 @@ window.APP_DATA.schedule = [
     "date": "2027-03-22",
     "originalDate": "2027-03-22",
     "week": 11,
-    "phase": "Full Stack",
+    "phase": "DSA",
     "isWorkingSaturday": false,
     "title": "Frontend 1 · HTML + semantic web",
     "topic": "Week 10 Final DSA Evaluation (70 Marks) & Backlog Consolidation",

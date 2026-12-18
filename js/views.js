@@ -50,17 +50,25 @@
     const escape = window.APP_DETAIL.escapeHtml;
     const dateLabel = window.APP_DETAIL.dateLabel;
     document.getElementById("testList").innerHTML = (tests || [])
-      .map(
-        (t) => `
+      .map((t) => {
+        const dow = new Date(t.test_date + "T12:00:00Z").getUTCDay();
+        const dayNames = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+        const kindLabel =
+          t.week === 27
+            ? "FINAL CAPSTONE EVALUATION"
+            : dow === 1
+            ? "MONDAY ASSESSMENT"
+            : `${dayNames[dow]} ASSESSMENT (HOLIDAY-SHIFTED)`;
+        return `
         <div class="phase-card" style="margin:10px 0">
-          <p>WEEK ${t.week} · MONDAY ASSESSMENT ${dateLabel(t.test_date)}</p>
+          <p>WEEK ${t.week} · ${kindLabel} · ${dateLabel(t.test_date)}</p>
           <h3>${escape(t.title)}</h3>
           <ul>${t.sections.map((s) => `<li>${escape(s)}</li>`).join("")}</ul>
           <p><b>Pass / progression:</b> ${escape(t.pass)}</p>
           <p style="margin-bottom:0;"><b>Revision:</b> ${escape(t.review)}</p>
         </div>
-      `
-      )
+      `;
+      })
       .join("");
   }
 

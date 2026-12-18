@@ -105,7 +105,13 @@
             (f, idx) => `
           <div class="attachment-chip">
             <div class="attachment-meta">
-              ${f.dataUrl ? `<img class="attachment-thumb" src="${f.dataUrl}" alt="${escape(f.name)}">` : `<span>📎</span>`}
+              ${
+                f.dataUrl
+                  ? `<img class="attachment-thumb" src="${f.dataUrl}" alt="${escape(f.name)}">`
+                  : f.id && f.hasThumb
+                  ? `<img class="attachment-thumb" data-idb-thumb="${escape(f.id)}" alt="${escape(f.name)}">`
+                  : `<span>📎</span>`
+              }
               <span class="attachment-name" title="${escape(f.name)}">${escape(f.name)}</span>
               <span class="small">(${escape(f.sizeLabel || "")})</span>
             </div>
@@ -205,29 +211,40 @@
       const existing = Array.isArray(latest.files) ? [...latest.files] : [];
 
       let pending = incoming.length;
+      const finishOne = () => {
+        pending -= 1;
+        if (pending === 0) {
+          const nextSub = { ...currentSub(), files: existing, submittedAt: new Date().toISOString() };
+          window.APP_STORAGE.updateDayRecord(date, { submission: nextSub });
+          onChange();
+        }
+      };
+
       incoming.forEach((file) => {
-        const isSmallImage = /^image\//i.test(file.type) && file.size <= 250 * 1024;
-        if (isSmallImage) {
+        const isImage = /^image\//i.test(file.type) && file.size <= 5 * 1024 * 1024;
+        const fileId = `att_${date}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        if (isImage) {
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
+            const dataUrl = String(reader.result || "");
+            const savedInIdb = await window.APP_STORAGE.idbSaveFile(fileId, dataUrl);
             existing.push({
+              id: savedInIdb ? fileId : "",
+              hasThumb: savedInIdb || file.size <= 120 * 1024,
               name: file.name,
               size: file.size,
               sizeLabel: formatBytes(file.size),
               type: file.type || "image",
-              dataUrl: String(reader.result || ""),
+              dataUrl: savedInIdb ? "" : file.size <= 120 * 1024 ? dataUrl : "",
               uploadedAt: new Date().toISOString()
             });
-            pending -= 1;
-            if (pending === 0) {
-              const nextSub = { ...currentSub(), files: existing, submittedAt: new Date().toISOString() };
-              window.APP_STORAGE.updateDayRecord(date, { submission: nextSub });
-              onChange();
-            }
+            finishOne();
           };
           reader.readAsDataURL(file);
         } else {
           existing.push({
+            id: fileId,
+            hasThumb: false,
             name: file.name,
             size: file.size,
             sizeLabel: formatBytes(file.size),
@@ -235,12 +252,7 @@
             dataUrl: "",
             uploadedAt: new Date().toISOString()
           });
-          pending -= 1;
-          if (pending === 0) {
-            const nextSub = { ...currentSub(), files: existing, submittedAt: new Date().toISOString() };
-            window.APP_STORAGE.updateDayRecord(date, { submission: nextSub });
-            onChange();
-          }
+          finishOne();
         }
       });
     }
@@ -258,12 +270,21 @@
       readFilesAndAttach(e.dataTransfer?.files);
     });
 
+    box.querySelectorAll("[data-idb-thumb]").forEach((img) => {
+      const id = img.dataset.idbThumb;
+      if (!id) return;
+      window.APP_STORAGE.idbGetFile(id).then((url) => {
+        if (url && document.body.contains(img)) img.src = url;
+      });
+    });
+
     box.querySelectorAll("[data-remove-file]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.removeFile);
         const latest = window.APP_STORAGE.getDayRecord(date).submission || {};
         const files = Array.isArray(latest.files) ? [...latest.files] : [];
-        files.splice(idx, 1);
+        const [removed] = files.splice(idx, 1);
+        if (removed?.id) window.APP_STORAGE.idbDeleteFile(removed.id);
         window.APP_STORAGE.updateDayRecord(date, {
           submission: { ...currentSub(), files }
         });
@@ -273,6 +294,10 @@
 
     saveBtn?.addEventListener("click", () => persistSub(true));
     clearBtn?.addEventListener("click", () => {
+      const latest = window.APP_STORAGE.getDayRecord(date).submission || {};
+      (latest.files || []).forEach((f) => {
+        if (f?.id) window.APP_STORAGE.idbDeleteFile(f.id);
+      });
       window.APP_STORAGE.updateDayRecord(date, { submission: null });
       onChange();
     });
